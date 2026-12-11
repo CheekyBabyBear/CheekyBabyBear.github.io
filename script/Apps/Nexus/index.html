@@ -48,13 +48,14 @@
 </div>
 <script>
 // Opens Nexus Client (Aiden's cloud gaming site) inside Figure OS.
-// ?launch=steam:<Steam app id> starts that game on the PC; ?launch=desktop opens the Windows desktop.
+// ?launch=steam:<Steam app id> starts that game on the PC; ?launch=game:<id> starts a game set up on the PC
+// with "nexus-host-agent games add"; ?launch=desktop opens the Windows desktop.
 // The Nexus address is saved on this device (figure_nexus_url); Custom Shortcuts can change it too.
 (function () {
   var KEY = 'figure_nexus_url';
   var q = new URLSearchParams(location.search);
   var launch = (q.get('launch') || '').toLowerCase();
-  if (!/^(steam:[0-9]{1,20}|desktop)$/.test(launch)) launch = '';
+  if (!/^(steam:[0-9]{1,20}|game:[a-z0-9][a-z0-9-]{0,31}|desktop)$/.test(launch)) launch = '';
   var name = (q.get('name') || '').slice(0, 60);
   var alt = q.get('alt') || '';
   var altName = (q.get('altname') || 'Other option').slice(0, 40);
@@ -79,7 +80,7 @@
     if (launch) hash += '?launch=' + encodeURIComponent(launch) + (name ? '&name=' + encodeURIComponent(name) : '');
     return base + '/' + hash;
   }
-  var describe = launch === 'desktop' ? (name || 'Windows') + ' (Whole PC mode)' : launch ? (name || 'Steam game') + ' (Steam, on your PC)' : 'Nexus Client';
+  var describe = launch === 'desktop' ? (name || 'Windows') + ' (Whole PC mode)' : launch.indexOf('game:') === 0 ? (name || launch.slice(5)) + ' (on your PC)' : launch ? (name || 'Steam game') + ' (Steam, on your PC)' : 'Nexus Client';
 
   [document.getElementById('alt'), document.getElementById('alt2')].forEach(function (a) {
     if (!alt) return;
