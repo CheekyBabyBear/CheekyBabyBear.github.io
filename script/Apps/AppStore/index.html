@@ -769,7 +769,7 @@
           </div>
 
           <div class="app-card theme-cloud-game" onclick="openAppDetails('rdr2_cloud')">
-            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg" alt="Red Dead Redemption 2" class="app-icon-img">
+            <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg" alt="Red Dead Redemption 2" class="app-icon-img">
             <div class="app-meta">
               <strong>Red Dead Redemption 2</strong>
               <span class="category-badge">Cloud game (Nexus)</span>
@@ -777,8 +777,17 @@
             <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('rdr2_cloud');">View</button>
           </div>
 
+          <div class="app-card theme-cloud-game" onclick="openAppDetails('undertale_cloud')">
+            <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/header.jpg" alt="Undertale" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Undertale</strong>
+              <span class="category-badge">Cloud game (Nexus)</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('undertale_cloud');">View</button>
+          </div>
+
           <div class="app-card theme-cloud-game" onclick="openAppDetails('fnaf_sotm_cloud')">
-            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/2215390/header.jpg" alt="FNAF: Secret of the Mimic" class="app-icon-img">
+            <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215390/527bbebaa5764de58528487b3f2142c44a58b267/header.jpg" alt="FNAF: Secret of the Mimic" class="app-icon-img">
             <div class="app-meta">
               <strong>FNAF: Secret of the Mimic</strong>
               <span class="category-badge">Cloud game (Nexus)</span>
@@ -787,7 +796,7 @@
           </div>
 
           <div class="app-card theme-cloud-game" onclick="openAppDetails('recroom_cloud')">
-            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/471710/header.jpg" alt="Rec Room" class="app-icon-img">
+            <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/471710/header.jpg" alt="Rec Room" class="app-icon-img">
             <div class="app-meta">
               <strong>Rec Room</strong>
               <span class="category-badge">Cloud game (Nexus)</span>
@@ -1107,19 +1116,30 @@
         id: "rdr2_cloud",
         title: "Red Dead Redemption 2",
         category: "Cloud game (Nexus)",
-        icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg",
-        banner: "https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg",
+        icon: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg",
+        banner: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg",
         url: "script/Apps/Nexus/index.html?launch=steam%3A1174180&name=Red%20Dead%20Redemption%202",
         desc: "Runs on your gaming PC through Nexus Client. You need to own it on Steam and have it installed on that PC.",
         dev: "Rockstar Games",
+        ver: "Cloud"
+      },
+      undertale_cloud: {
+        id: "undertale_cloud",
+        title: "Undertale",
+        category: "Cloud game (Nexus)",
+        icon: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/header.jpg",
+        banner: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/header.jpg",
+        url: "script/Apps/Nexus/index.html?launch=steam%3A391540&name=Undertale",
+        desc: "Runs on your gaming PC through Nexus Client. You need to own it on Steam and have it installed on that PC.",
+        dev: "tobyfox",
         ver: "Cloud"
       },
       fnaf_sotm_cloud: {
         id: "fnaf_sotm_cloud",
         title: "FNAF: Secret of the Mimic",
         category: "Cloud game (Nexus)",
-        icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/2215390/header.jpg",
-        banner: "https://cdn.cloudflare.steamstatic.com/steam/apps/2215390/header.jpg",
+        icon: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215390/527bbebaa5764de58528487b3f2142c44a58b267/header.jpg",
+        banner: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215390/527bbebaa5764de58528487b3f2142c44a58b267/header.jpg",
         url: "script/Apps/Nexus/index.html?launch=steam%3A2215390&name=FNAF%3A%20Secret%20of%20the%20Mimic",
         desc: "Runs on your gaming PC through Nexus Client. You need to own it on Steam and have it installed on that PC.",
         dev: "Steel Wool Studios",
@@ -1129,8 +1149,8 @@
         id: "recroom_cloud",
         title: "Rec Room",
         category: "Cloud game (Nexus)",
-        icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/471710/header.jpg",
-        banner: "https://cdn.cloudflare.steamstatic.com/steam/apps/471710/header.jpg",
+        icon: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/471710/header.jpg",
+        banner: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/471710/header.jpg",
         url: "script/Apps/Nexus/index.html?launch=steam%3A471710&name=Rec%20Room",
         desc: "Runs on your gaming PC through Nexus Client. Rec Room is free on Steam; it has to be installed on that PC.",
         dev: "Rec Room Inc.",

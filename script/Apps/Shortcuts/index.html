@@ -152,20 +152,28 @@
   $('c-add').onclick = function () {
     var name = $('c-name').value.trim();
     if (!name) return say('c-msg', 'Give the cloud app a name.');
-    var launch, icon = httpsUrl($('c-icon').value);
+    var launch, icon = httpsUrl($('c-icon').value), steamPic = null;
     if (kind() === 'steam') {
       var id = steamId($('c-id').value);
       if (!id) return say('c-msg', 'Paste the Steam store link, or the number after /app/ in it.');
       launch = 'steam:' + id;
-      icon = icon || ('https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/header.jpg');
+      steamPic = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/header.jpg';
     } else {
       launch = 'desktop';
-      icon = icon || letterIcon(name);
     }
     var path = 'script/Apps/Nexus/index.html?launch=' + encodeURIComponent(launch) + '&name=' + encodeURIComponent(name);
-    install(newId(name), name, path, icon);
-    var hasNexus = false; try { hasNexus = !!localStorage.getItem(NEXUS_KEY); } catch (e) {}
-    say('c-msg', name + ' was added to Figure OS.' + (hasNexus ? '' : ' The first time you open it, it asks for your Nexus address.'), true);
+    function finish(pic) {
+      install(newId(name), name, path, pic);
+      var hasNexus = false; try { hasNexus = !!localStorage.getItem(NEXUS_KEY); } catch (e) {}
+      say('c-msg', name + ' was added to Figure OS.' + (hasNexus ? '' : ' The first time you open it, it asks for your Nexus address.'), true);
+    }
+    if (icon || !steamPic) return finish(icon || letterIcon(name));
+    // Newer Steam games keep their picture somewhere else, so check it loads before using it.
+    var img = new Image(), done = false;
+    img.onload = function () { if (!done) { done = true; finish(steamPic); } };
+    img.onerror = function () { if (!done) { done = true; finish(letterIcon(name)); } };
+    setTimeout(function () { if (!done) { done = true; finish(letterIcon(name)); } }, 5000);
+    img.src = steamPic;
   };
 
   // GeForce NOW game
