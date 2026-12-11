@@ -543,6 +543,16 @@
       font-weight: 600;
       color: #ffffff;
     }
+
+    .theme-shortcuts { background: linear-gradient(135deg, rgba(109, 93, 252, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%); border-color: rgba(109, 93, 252, 0.3); }
+    .theme-shortcuts:hover { border-color: rgba(109, 93, 252, 0.55); }
+    .theme-chess { background: linear-gradient(135deg, rgba(129, 182, 76, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%); border-color: rgba(129, 182, 76, 0.3); }
+    .theme-chess:hover { border-color: rgba(129, 182, 76, 0.55); }
+    .theme-figure-cloud { background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%); border-color: rgba(56, 189, 248, 0.28); }
+    .theme-figure-cloud:hover { border-color: rgba(56, 189, 248, 0.55); }
+    .theme-cloud-game { background: linear-gradient(135deg, rgba(167, 139, 250, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%); border-color: rgba(167, 139, 250, 0.28); }
+    .theme-cloud-game:hover { border-color: rgba(167, 139, 250, 0.55); }
+    .theme-cloud-game .app-icon-img { object-fit: cover; }
   </style>
 </head>
 <body>
@@ -671,6 +681,33 @@
             </div>
             <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('gemini');">View</button>
           </div>
+
+          <div class="app-card theme-shortcuts" onclick="openAppDetails('custom_shortcuts')">
+            <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2256%22%20fill%3D%22%236d5dfc%22/%3E%3Cpath%20d%3D%22M84%2092h88M84%20128h88M84%20164h52%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2218%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%22164%22%20r%3D%2222%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" alt="Custom Shortcuts" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Custom Shortcuts</strong>
+              <span class="category-badge">Utilities</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('custom_shortcuts');">View</button>
+          </div>
+
+          <div class="app-card theme-chess" onclick="openAppDetails('chess_com')">
+            <img src="https://www.google.com/s2/favicons?domain=chess.com&sz=256" alt="Chess.com" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Chess.com</strong>
+              <span class="category-badge">Board Games</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('chess_com');">View</button>
+          </div>
+
+          <div class="app-card theme-figure-cloud" onclick="openAppDetails('figure_cloud_web')">
+            <img src="../FigureCloud/Cloud.jpg" alt="Figure Cloud (Web)" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Figure Cloud (Web)</strong>
+              <span class="category-badge">Cloud</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('figure_cloud_web');">View</button>
+          </div>
         </div>
       </div>
 
@@ -696,9 +733,9 @@
           </div>
 
           <div class="app-card theme-minecraft-beta" onclick="openAppDetails('minecraft_beta')">
-            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTe4Bcw2hW1U6AcRf24qeDVmFoJS0gXunbhEZk1TVgXLkAQu4VWRUddjsc&s=10" alt="Minecraft 26.1.2 (BETA)" class="app-icon-img">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTe4Bcw2hW1U6AcRf24qeDVmFoJS0gXunbhEZk1TVgXLkAQu4VWRUddjsc&s=10" alt="Minecraft Horizon 26.3 (BETA)" class="app-icon-img">
             <div class="app-meta">
-              <strong>Minecraft 26.1.2 (BETA)</strong>
+              <strong>Minecraft Horizon 26.3 (BETA)</strong>
               <span class="category-badge">Sandbox</span>
             </div>
             <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('minecraft_beta');">View</button>
@@ -729,6 +766,33 @@
               <span class="category-badge">Puzzle</span>
             </div>
             <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('candy_crush');">View</button>
+          </div>
+
+          <div class="app-card theme-cloud-game" onclick="openAppDetails('rdr2_cloud')">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg" alt="Red Dead Redemption 2" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Red Dead Redemption 2</strong>
+              <span class="category-badge">Cloud game (Nexus)</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('rdr2_cloud');">View</button>
+          </div>
+
+          <div class="app-card theme-cloud-game" onclick="openAppDetails('fnaf_sotm_cloud')">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/2215390/header.jpg" alt="FNAF: Secret of the Mimic" class="app-icon-img">
+            <div class="app-meta">
+              <strong>FNAF: Secret of the Mimic</strong>
+              <span class="category-badge">Cloud game (Nexus)</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('fnaf_sotm_cloud');">View</button>
+          </div>
+
+          <div class="app-card theme-cloud-game" onclick="openAppDetails('recroom_cloud')">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/471710/header.jpg" alt="Rec Room" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Rec Room</strong>
+              <span class="category-badge">Cloud game (Nexus)</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('recroom_cloud');">View</button>
           </div>
         </div>
       </div>
@@ -952,14 +1016,14 @@
       },
       minecraft_beta: {
         id: 'minecraft_beta',
-        title: 'Minecraft 26.1.2 (BETA)',
+        title: 'Minecraft Horizon 26.3 (BETA)',
         category: 'Sandbox',
         icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTe4Bcw2hW1U6AcRf24qeDVmFoJS0gXunbhEZk1TVgXLkAQu4VWRUddjsc&s=10',
         banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTe4Bcw2hW1U6AcRf24qeDVmFoJS0gXunbhEZk1TVgXLkAQu4VWRUddjsc&s=10',
-        url: 'https://eaglercraft-26-2-client.u2471966200.workers.dev',
-        desc: 'Explore blocks, build creations, and survive in this beta release directly in your browser.',
-        dev: 'Mojang',
-        ver: '26.1.2'
+        url: 'script/Apps/Minecraft/index.html?play=horizon',
+        desc: 'Explore blocks, build creations, and survive in the Horizon 26.3 beta client, right in your browser. The older 26.1.2 client is still in the Minecraft Launcher.',
+        dev: 'Incari Client',
+        ver: '26.3'
       },
       fruit_ninja: {
         id: 'fruit_ninja',
@@ -1000,10 +1064,77 @@
         category: 'Launcher',
         icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIkG4_aZeyftJWUvMXf6bp8tjUbx4ojvcH7PZGqt_n2g&s=10',
         banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIkG4_aZeyftJWUvMXf6bp8tjUbx4ojvcH7PZGqt_n2g&s=10',
-        url: 'https://redflamz.github.io/Eaglercraft-Launcher/',
-        desc: 'Play Minecraft right inside your web browser. Includes custom client launcher options and multiplayer server support.',
-        dev: 'RedFlamz',
-        ver: '1.8.8'
+        url: 'script/Apps/Minecraft/index.html',
+        desc: 'A launcher made for Figure OS. Pick Horizon 26.3, the Eaglercraft Launcher or the 26.1.2 client, or add any other web client you like.',
+        dev: 'Figure OS',
+        ver: '2.0.0'
+      },
+      custom_shortcuts: {
+        id: "custom_shortcuts",
+        title: "Custom Shortcuts",
+        category: "Utilities",
+        icon: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2256%22%20fill%3D%22%236d5dfc%22/%3E%3Cpath%20d%3D%22M84%2092h88M84%20128h88M84%20164h52%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2218%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%22164%22%20r%3D%2222%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E",
+        banner: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2256%22%20fill%3D%22%236d5dfc%22/%3E%3Cpath%20d%3D%22M84%2092h88M84%20128h88M84%20164h52%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2218%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%22164%22%20r%3D%2222%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E",
+        url: "script/Apps/Shortcuts/index.html",
+        desc: "Make your own apps: web shortcuts that open a website, cloud apps that run a Steam game or your whole PC through Nexus Client, and GeForce NOW game shortcuts.",
+        dev: "Figure OS",
+        ver: "1.0.0"
+      },
+      chess_com: {
+        id: "chess_com",
+        title: "Chess.com",
+        category: "Board Games",
+        icon: "https://www.google.com/s2/favicons?domain=chess.com&sz=256",
+        banner: "https://www.google.com/s2/favicons?domain=chess.com&sz=256",
+        url: "script/Apps/Shortcuts/open.html?url=https%3A%2F%2Fwww.chess.com%2F&name=Chess.com",
+        desc: "Play chess online, solve puzzles and take lessons on Chess.com.",
+        dev: "Chess.com",
+        ver: "1.0.0"
+      },
+      figure_cloud_web: {
+        id: "figure_cloud_web",
+        title: "Figure Cloud (Web)",
+        category: "Cloud",
+        icon: "../FigureCloud/Cloud.jpg",
+        installIcon: "script/Apps/FigureCloud/Cloud.jpg",
+        banner: "../FigureCloud/Cloud.jpg",
+        url: "script/Apps/Shortcuts/open.html?url=https%3A%2F%2Ffigure-cloud.figure-softwares.workers.dev%2F&name=Figure%20Cloud",
+        desc: "Opens the Figure Cloud website as an app.",
+        dev: "Figure Softwares",
+        ver: "1.0.0"
+      },
+      rdr2_cloud: {
+        id: "rdr2_cloud",
+        title: "Red Dead Redemption 2",
+        category: "Cloud game (Nexus)",
+        icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg",
+        banner: "https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg",
+        url: "script/Apps/Nexus/index.html?launch=steam%3A1174180&name=Red%20Dead%20Redemption%202",
+        desc: "Runs on your gaming PC through Nexus Client. You need to own it on Steam and have it installed on that PC.",
+        dev: "Rockstar Games",
+        ver: "Cloud"
+      },
+      fnaf_sotm_cloud: {
+        id: "fnaf_sotm_cloud",
+        title: "FNAF: Secret of the Mimic",
+        category: "Cloud game (Nexus)",
+        icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/2215390/header.jpg",
+        banner: "https://cdn.cloudflare.steamstatic.com/steam/apps/2215390/header.jpg",
+        url: "script/Apps/Nexus/index.html?launch=steam%3A2215390&name=FNAF%3A%20Secret%20of%20the%20Mimic",
+        desc: "Runs on your gaming PC through Nexus Client. You need to own it on Steam and have it installed on that PC.",
+        dev: "Steel Wool Studios",
+        ver: "Cloud"
+      },
+      recroom_cloud: {
+        id: "recroom_cloud",
+        title: "Rec Room",
+        category: "Cloud game (Nexus)",
+        icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/471710/header.jpg",
+        banner: "https://cdn.cloudflare.steamstatic.com/steam/apps/471710/header.jpg",
+        url: "script/Apps/Nexus/index.html?launch=steam%3A471710&name=Rec%20Room",
+        desc: "Runs on your gaming PC through Nexus Client. Rec Room is free on Steam; it has to be installed on that PC.",
+        dev: "Rec Room Inc.",
+        ver: "Cloud"
       }
     };
 
@@ -1045,7 +1176,7 @@
         btn_ref.innerText = 'Get';
         btn_ref.style.opacity = '1';
         btn_ref.onclick = function() {
-          handleInstallClick(app_item.id, app_item.title, app_item.url, app_item.icon);
+          handleInstallClick(app_item.id, app_item.title, app_item.url, app_item.installIcon || app_item.icon);
         };
       }
     }

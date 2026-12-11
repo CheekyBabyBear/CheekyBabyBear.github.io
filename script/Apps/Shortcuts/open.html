@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Shortcut</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; width: 100%; overflow: hidden; background: #050505; color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  #bar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #0f0f0f; border-bottom: 1px solid #222; font-size: 12px; }
+  #bar .name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #bar .host { color: #777; font-weight: 400; margin-left: 6px; }
+  button, a.btn { background: #1b1b1b; color: #ddd; border: 1px solid #2e2e2e; border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; text-decoration: none; }
+  button:hover, a.btn:hover { background: #262626; color: #fff; }
+  button.primary { background: #fff; color: #000; border-color: #fff; font-weight: 600; }
+  #frame { width: 100%; height: calc(100% - 34px); border: 0; display: block; background: #000; }
+  #hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(20,20,20,.95); border: 1px solid #333; border-radius: 10px; padding: 10px 14px; font-size: 12px; color: #ccc; display: none; gap: 10px; align-items: center; max-width: 92%; }
+  #card { height: calc(100% - 34px); display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  #card .box { background: #0f0f0f; border: 1px solid #222; border-radius: 10px; padding: 32px 28px; max-width: 420px; }
+  #card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+  #card p { margin: 0 0 20px; color: #999; font-size: 13px; line-height: 1.5; }
+  #err { padding: 40px; text-align: center; color: #bbb; display: none; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="name"><span id="title">Web Shortcut</span><span class="host" id="host"></span></span>
+  <button id="reload" title="Reload">Reload</button>
+  <button id="newtab" title="Open in a new browser tab">Open in new tab</button>
+</div>
+<iframe id="frame" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; microphone; camera" allowfullscreen></iframe>
+<div id="card"><div class="box"><h2 id="cardTitle"></h2><p id="cardText"></p><button class="primary" id="cardBtn">Open</button></div></div>
+<div id="hint"><span>Page blank? Some sites don't allow being shown inside Figure OS.</span><button id="hintBtn">Open in new tab</button><button id="hintClose">✕</button></div>
+<div id="err"></div>
+<script>
+// A web shortcut: shows one website inside Figure OS, with a way to open it in its own tab
+// for sites that refuse to be shown inside another page.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var raw = q.get('url') || '';
+  var name = (q.get('name') || '').slice(0, 60);
+  var mode = q.get('mode') === 'tab' ? 'tab' : 'frame';
+  var url = null;
+  try { var u = new URL(raw); if (u.protocol === 'https:' || u.protocol === 'http:') url = u.href; } catch (e) {}
+  var frame = document.getElementById('frame');
+  if (!url) {
+    frame.style.display = 'none';
+    document.getElementById('bar').style.display = 'none';
+    var err = document.getElementById('err');
+    err.style.display = 'block';
+    err.textContent = 'This shortcut has no valid web address. Remove it and add it again in Custom Shortcuts.';
+    return;
+  }
+  var host = new URL(url).hostname;
+  document.title = name || host;
+  document.getElementById('title').textContent = name || host;
+  document.getElementById('host').textContent = name ? host : '';
+  function openTab() { window.open(url, '_blank', 'noopener'); }
+  document.getElementById('newtab').onclick = openTab;
+  document.getElementById('hintBtn').onclick = openTab;
+  document.getElementById('hintClose').onclick = function () { document.getElementById('hint').style.display = 'none'; };
+  document.getElementById('reload').onclick = function () { if (mode === 'frame') frame.src = url; };
+  if (mode === 'tab') {
+    frame.style.display = 'none';
+    document.getElementById('reload').style.display = 'none';
+    document.getElementById('card').style.display = 'flex';
+    document.getElementById('cardTitle').textContent = name || host;
+    document.getElementById('cardText').textContent = (name || host) + ' runs best in its own browser tab, so it opens there.';
+    document.getElementById('cardBtn').textContent = 'Open ' + (name || host);
+    document.getElementById('cardBtn').onclick = openTab;
+    return;
+  }
+  frame.src = url;
+  setTimeout(function () { document.getElementById('hint').style.display = 'flex'; }, 7000);
+  setTimeout(function () { document.getElementById('hint').style.display = 'none'; }, 20000);
+})();
+</script>
+</body>
+</html>

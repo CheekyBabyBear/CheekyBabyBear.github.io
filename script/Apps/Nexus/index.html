@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Client</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; width: 100%; overflow: hidden; background: #07070c; color: #eee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  #bar { height: 34px; display: none; align-items: center; gap: 8px; padding: 0 10px; background: #0e0d16; border-bottom: 1px solid #241f3a; font-size: 12px; }
+  #bar .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #bar .name b { color: #a78bfa; font-weight: 700; letter-spacing: 1px; margin-right: 8px; }
+  button, a.btn { background: #17152a; color: #ddd; border: 1px solid #2c2650; border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; text-decoration: none; }
+  button:hover, a.btn:hover { background: #221e3d; color: #fff; }
+  button.primary { background: #a78bfa; border-color: #a78bfa; color: #120f22; font-weight: 700; }
+  #frame { width: 100%; height: calc(100% - 34px); border: 0; display: none; background: #07070c; }
+  #setup { height: 100%; display: none; align-items: center; justify-content: center; padding: 24px; }
+  .box { width: 100%; max-width: 480px; background: #0e0d16; border: 1px solid #241f3a; border-radius: 14px; padding: 28px; }
+  .box h1 { margin: 0 0 6px; font-size: 21px; }
+  .box h1 span { color: #a78bfa; }
+  .box p { color: #9a98ad; font-size: 13px; line-height: 1.55; margin: 0 0 16px; }
+  .box label { display: block; font-size: 11px; letter-spacing: 1px; color: #8c88a8; margin-bottom: 6px; font-weight: 700; }
+  .box input { width: 100%; background: #07070c; border: 1px solid #2c2650; color: #fff; border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 14px; margin-bottom: 8px; }
+  .box .err { color: #ff8f8f; font-size: 12px; min-height: 16px; margin-bottom: 10px; }
+  .box .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .what { background: #17152a; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="name"><b>NEXUS</b><span id="what"></span></span>
+  <a class="btn" id="alt" style="display:none"></a>
+  <button id="change">Change address</button>
+  <button id="newtab">Open in new tab</button>
+</div>
+<iframe id="frame" allow="autoplay; fullscreen; gamepad; microphone; clipboard-read; clipboard-write"></iframe>
+<div id="setup">
+  <div class="box">
+    <h1>Connect <span>Nexus Client</span></h1>
+    <p>Cloud apps in Figure OS run on your gaming PC through your Nexus Client site, so nothing runs on this device. Paste your Nexus address once and every cloud app uses it.</p>
+    <div class="what" id="setupWhat" style="display:none"></div>
+    <label for="addr">YOUR NEXUS ADDRESS</label>
+    <input id="addr" placeholder="https://nexus-client.your-tailnet.ts.net" autocomplete="off" spellcheck="false">
+    <div class="err" id="err"></div>
+    <div class="row"><button class="primary" id="save">Save and open</button><button id="cancel" style="display:none">Cancel</button><a class="btn" id="alt2" style="display:none"></a></div>
+  </div>
+</div>
+<script>
+// Opens Nexus Client (Aiden's cloud gaming site) inside Figure OS.
+// ?launch=steam:<Steam app id> starts that game on the PC; ?launch=desktop opens the Windows desktop.
+// The Nexus address is saved on this device (figure_nexus_url); Custom Shortcuts can change it too.
+(function () {
+  var KEY = 'figure_nexus_url';
+  var q = new URLSearchParams(location.search);
+  var launch = (q.get('launch') || '').toLowerCase();
+  if (!/^(steam:[0-9]{1,20}|desktop)$/.test(launch)) launch = '';
+  var name = (q.get('name') || '').slice(0, 60);
+  var alt = q.get('alt') || '';
+  var altName = (q.get('altname') || 'Other option').slice(0, 40);
+  // Only another page of Figure OS may be offered as the other option.
+  if (!/^\.\.?\/[A-Za-z0-9_\-\/]+\.html$/.test(alt)) alt = '';
+
+  function saved() {
+    try { var v = localStorage.getItem(KEY) || ''; return normalize(v); } catch (e) { return null; }
+  }
+  function normalize(v) {
+    try {
+      v = String(v || '').trim();
+      if (!v) return null;
+      if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+      var u = new URL(v);
+      if (u.protocol !== 'https:' && u.hostname !== 'localhost') return null;
+      return u.origin;
+    } catch (e) { return null; }
+  }
+  function target(base) {
+    var hash = '#/';
+    if (launch) hash += '?launch=' + encodeURIComponent(launch) + (name ? '&name=' + encodeURIComponent(name) : '');
+    return base + '/' + hash;
+  }
+  var describe = launch === 'desktop' ? (name || 'Windows') + ' (Whole PC mode)' : launch ? (name || 'Steam game') + ' (Steam, on your PC)' : 'Nexus Client';
+
+  [document.getElementById('alt'), document.getElementById('alt2')].forEach(function (a) {
+    if (!alt) return;
+    a.href = alt; a.textContent = altName; a.style.display = 'inline-block';
+  });
+
+  function showSetup(canCancel) {
+    document.getElementById('bar').style.display = 'none';
+    document.getElementById('frame').style.display = 'none';
+    document.getElementById('setup').style.display = 'flex';
+    document.getElementById('cancel').style.display = canCancel ? 'inline-block' : 'none';
+    var w = document.getElementById('setupWhat');
+    if (launch) { w.style.display = 'block'; w.textContent = 'Opening: ' + describe; }
+    var cur = saved();
+    document.getElementById('addr').value = cur || '';
+    document.getElementById('addr').focus();
+  }
+  function open(base) {
+    document.getElementById('setup').style.display = 'none';
+    document.getElementById('bar').style.display = 'flex';
+    var f = document.getElementById('frame');
+    f.style.display = 'block';
+    document.getElementById('what').textContent = describe;
+    document.title = name || 'Nexus Client';
+    f.src = target(base);
+  }
+  document.getElementById('save').onclick = function () {
+    var v = normalize(document.getElementById('addr').value);
+    if (!v) { document.getElementById('err').textContent = 'Enter your Nexus address, starting with https://'; return; }
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+    document.getElementById('err').textContent = '';
+    open(v);
+  };
+  document.getElementById('addr').onkeydown = function (e) { if (e.key === 'Enter') document.getElementById('save').click(); };
+  document.getElementById('cancel').onclick = function () { var b = saved(); if (b) open(b); };
+  document.getElementById('change').onclick = function () { showSetup(true); };
+  document.getElementById('newtab').onclick = function () { var b = saved(); if (b) window.open(target(b), '_blank', 'noopener'); };
+
+  var base = saved();
+  if (base) open(base); else showSetup(false);
+})();
+</script>
+</body>
+</html>
