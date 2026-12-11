@@ -84,6 +84,8 @@
     #ntp-search:focus-within { background: #3c4043; }
     #ntp-input { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: 16px; }
     #ntp-input::placeholder { color: var(--muted); }
+    #ntp-note { display: none; margin-top: 16px; padding: 8px 14px; border-radius: 8px; background: rgba(242,139,130,0.12); color: #f6aea9; font-size: 13px; }
+    #ntp-note.show { display: block; }
     #shortcuts { display: grid; grid-template-columns: repeat(auto-fill, 96px); justify-content: center; gap: 10px; width: min(640px, 90%); margin-top: 36px; }
     .sc { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px; border-radius: 8px; cursor: pointer; border: none; background: none; }
     .sc:hover { background: var(--hover); }
@@ -150,6 +152,7 @@
                 <svg viewBox="0 0 24 24" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
                 <input id="ntp-input" type="text" placeholder="Search Figure or type a URL" autocomplete="off" spellcheck="false">
             </div>
+            <div id="ntp-note">The proxy isn't set up yet, so many sites will stay blank. <button class="link-btn" id="ntp-setup">Set it up</button></div>
             <div id="shortcuts"></div>
         </div>
     </div>
@@ -177,7 +180,7 @@
                 <label for="set-proxy">Proxy address</label>
                 <input type="text" id="set-proxy" placeholder="https://your-proxy.your-name.workers.dev" spellcheck="false" autocomplete="off">
                 <div id="proxy-status"></div>
-                <p>Most big sites refuse to open inside another page, so they need a proxy. Host the free one in this repo's <b>worker/figure-proxy.js</b> on Cloudflare Workers and paste its address here. Leave it empty to load sites directly (only sites that allow it will show).</p>
+                <p>Most big sites refuse to open inside another page, so they need a proxy. Host the free one in this repo's <b>worker</b> folder on Cloudflare Workers and paste its address here. Leave it empty to use the address saved in Figure Web's code.</p>
             </div>
             <div class="row">
                 <label for="set-mode">Use the proxy for</label>
@@ -199,6 +202,10 @@
 <script>
 (function () {
     'use strict';
+
+    // Your proxy's address (see worker/README.md). Every site goes through it.
+    // Set it here once and it works on every device. Settings can override it.
+    var DEFAULT_PROXY = '';
 
     var STORE_KEY = 'figure_web_settings_v1';
     var TABS_KEY = 'figure_web_tabs_v1';
@@ -251,7 +258,7 @@
     function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
 
     function proxyBase() {
-        var p = (settings.proxy || '').trim();
+        var p = (settings.proxy || DEFAULT_PROXY || '').trim();
         if (!p) return '';
         if (!/^https?:\/\//i.test(p)) p = 'https://' + p;
         try { var u = new URL(p); return u.origin + '/'; } catch (e) { return ''; }
@@ -463,6 +470,7 @@
         tabs.forEach(function (x) { if (x.frame) x.frame.classList.toggle('show', x === t && !!x.url); });
         var onNtp = !t || !t.url;
         ntp.classList.toggle('show', onNtp);
+        $('ntp-note').classList.toggle('show', !proxyBase());
         if (document.activeElement !== address) address.value = onNtp ? '' : t.url;
         $('back').disabled = !t || t.index < 0;
         $('forward').disabled = !t || (t.index >= t.history.length - 1 && !(t.index === -1 && t.history.length));
@@ -483,8 +491,8 @@
         var showInfo = !onNtp && !t.viaProxy && !infobarHidden[t.id] && !/youtube\.com\/embed\//.test(frameSrc(t.url));
         if (showInfo) {
             $('infotext').textContent = proxyBase()
-                ? 'Loaded directly. If the page stays blank, this site blocks being shown inside Figure OS.'
-                : 'If the page stays blank, this site blocks being shown inside Figure OS. A proxy fixes that.';
+                ? 'Loaded without the proxy. If the page stays blank, this site blocks being shown inside Figure OS.'
+                : "The proxy isn't set up yet, so this site loaded without it and may stay blank.";
             $('info-setup').textContent = proxyBase() ? 'Proxy settings' : 'Set up proxy';
         }
         info.classList.toggle('show', !!showInfo);
@@ -544,6 +552,7 @@
     function openSettings() {
         $('set-engine').value = settings.engine;
         $('set-proxy').value = settings.proxy;
+        $('set-proxy').placeholder = DEFAULT_PROXY || 'https://your-proxy.your-name.workers.dev';
         $('set-mode').value = settings.mode;
         $('proxy-status').textContent = '';
         $('proxy-status').className = '';
@@ -562,7 +571,7 @@
     }
     function testProxy() {
         var st = $('proxy-status');
-        var p = $('set-proxy').value.trim();
+        var p = $('set-proxy').value.trim() || DEFAULT_PROXY;
         if (!p) { st.textContent = 'Paste the proxy address first.'; st.className = 'bad'; return; }
         if (!/^https?:\/\//i.test(p)) p = 'https://' + p;
         var base;
@@ -610,6 +619,7 @@
 
     $('info-open').addEventListener('click', popOut);
     $('info-setup').addEventListener('click', openSettings);
+    $('ntp-setup').addEventListener('click', openSettings);
     $('info-close').addEventListener('click', function () { var t = activeTab(); if (t) infobarHidden[t.id] = true; render(); });
 
     $('set-save').addEventListener('click', saveSettings);

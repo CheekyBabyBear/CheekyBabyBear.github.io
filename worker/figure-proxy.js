@@ -2,11 +2,7 @@
  * Figure Web proxy — a small Cloudflare Worker that lets the Figure Web
  * browser app show websites that normally refuse to load inside a frame.
  *
- * How to host it (free):
- *   1. Go to dash.cloudflare.com -> Workers & Pages -> Create -> "Hello World" Worker.
- *   2. Click "Edit code", replace everything with this file, then "Deploy".
- *   3. Copy the worker address (https://<name>.<you>.workers.dev).
- *   4. In Figure OS open Figure Web -> menu (⋮) -> Settings -> paste it in "Proxy address".
+ * How to host it (free): see worker/README.md.
  *
  * Usage:  https://<worker>/?url=https%3A%2F%2Fexample.com%2F
  *
@@ -320,6 +316,4 @@ export default {
   fetch(request, env) {
     return handleRequest(request, env);
   },
-  // Used by the tests only.
-  _internals: { proxify, rewriteCss, rewriteHtml },
 };

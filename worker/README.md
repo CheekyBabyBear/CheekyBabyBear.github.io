@@ -1,20 +1,38 @@
 # Figure Web proxy
 
-Figure Web (the browser app in Figure OS) can only show a website directly if
-that site allows being shown inside another page. Most big sites (Google,
-YouTube, Reddit, Roblox, GitHub…) don't. This small Cloudflare Worker loads
-those sites for Figure Web so they show up.
+Figure Web (the browser app in Figure OS) sends every website through this
+proxy. Most big sites (Google, YouTube, Reddit, Roblox, GitHub…) refuse to be
+shown inside another page, and the proxy is what lets them show up.
 
-## Host it (free, about 5 minutes)
+GitHub Pages can only serve files, it can't run a proxy, so the proxy runs on
+Cloudflare Workers instead. It's free and you only set it up once.
 
-1. Sign in at <https://dash.cloudflare.com> (a free account is enough).
-2. Open **Workers & Pages** → **Create** → **Create Worker**, give it a name
-   (for example `figure-proxy`) and click **Deploy**.
-3. Click **Edit code**, delete everything, paste the contents of
-   [`figure-proxy.js`](figure-proxy.js), and click **Deploy** again.
-4. Copy the worker's address, like `https://figure-proxy.<you>.workers.dev`.
-5. In Figure OS, open **Figure Web** → **⋮** → **Settings**, paste the address
-   into **Proxy address**, click **Test proxy**, then **Save**.
+## Option A: one click
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/CheekyBabyBear/cheekybabybear.github.io/tree/main/worker)
+
+Sign in to Cloudflare (a free account), click **Deploy**, and copy the
+address it gives you, like `https://figure-proxy.<you>.workers.dev`.
+(This button works once this folder is on the `main` branch.)
+
+## Option B: copy and paste
+
+1. Sign in at <https://dash.cloudflare.com>.
+2. **Workers & Pages** → **Create** → **Create Worker** → **Deploy**.
+3. **Edit code**, replace everything with [`figure-proxy.js`](figure-proxy.js),
+   then **Deploy** again.
+4. Copy the worker's address.
+
+## Turn it on in Figure OS
+
+Pick one:
+
+- **For every device (recommended):** open `script/Apps/Web/index.html`, find
+  `var DEFAULT_PROXY = '';` and put your address between the quotes, for
+  example `var DEFAULT_PROXY = 'https://figure-proxy.you.workers.dev';`.
+  Commit it, and Figure Web uses the proxy everywhere.
+- **Just this device:** in Figure Web open **⋮** → **Settings**, paste the
+  address in **Proxy address**, click **Test proxy**, then **Save**.
 
 ## Keep it to yourself (optional)
 
