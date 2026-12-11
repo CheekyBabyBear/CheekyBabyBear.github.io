@@ -1,29 +1,640 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        body, html {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            width: 100%;
-            overflow: hidden; 
-        }
-        iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Figure Web</title>
+<style>
+    :root {
+        --bg: #202124;
+        --bar: #35363a;
+        --tabs: #202124;
+        --tab-active: #35363a;
+        --field: #202124;
+        --text: #e8eaed;
+        --muted: #9aa0a6;
+        --accent: #8ab4f8;
+        --border: #3c4043;
+        --hover: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 13px; }
+    button { font: inherit; color: inherit; }
+    svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    #app { display: flex; flex-direction: column; height: 100%; }
+
+    /* Tabs */
+    #tabstrip { display: flex; align-items: flex-end; height: 38px; padding: 6px 8px 0; background: var(--tabs); gap: 2px; flex-shrink: 0; overflow: hidden; }
+    .tab { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 12px; min-width: 60px; max-width: 220px; flex: 1 1 220px; border-radius: 8px 8px 0 0; color: var(--muted); cursor: default; user-select: none; position: relative; }
+    .tab:hover { background: rgba(255,255,255,0.05); }
+    .tab.active { background: var(--tab-active); color: var(--text); }
+    .tab img, .tab .tab-dot { width: 16px; height: 16px; flex-shrink: 0; border-radius: 3px; }
+    .tab .tab-dot { background: var(--border); }
+    .tab .tab-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .tab .tab-close { width: 20px; height: 20px; border: none; background: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; opacity: 0.8; }
+    .tab .tab-close:hover { background: var(--hover); }
+    .tab .tab-close svg { width: 12px; height: 12px; }
+    #newtab-btn { width: 28px; height: 28px; margin: 0 0 2px 4px; border: none; background: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--muted); flex-shrink: 0; }
+    #newtab-btn:hover { background: var(--hover); color: var(--text); }
+
+    /* Toolbar */
+    #toolbar { display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 8px; background: var(--bar); flex-shrink: 0; }
+    .tb-btn { width: 32px; height: 32px; border: none; background: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text); flex-shrink: 0; }
+    .tb-btn:hover:not(:disabled) { background: var(--hover); }
+    .tb-btn:disabled { color: #5f6368; cursor: default; }
+    #omnibox { flex: 1; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; background: var(--field); border-radius: 17px; border: 2px solid transparent; }
+    #omnibox:focus-within { border-color: var(--accent); }
+    #omnibox .lock { color: var(--muted); display: flex; }
+    #omnibox .lock svg { width: 14px; height: 14px; }
+    #address { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: 14px; min-width: 0; }
+    #address::placeholder { color: var(--muted); }
+    #mode-pill { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(138,180,248,0.15); color: var(--accent); white-space: nowrap; cursor: pointer; }
+    #mode-pill.direct { background: rgba(154,160,166,0.15); color: var(--muted); }
+
+    /* Bookmarks */
+    #bookmarks { display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; background: var(--bar); border-bottom: 1px solid var(--border); flex-shrink: 0; overflow: hidden; }
+    .bm { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 12px; cursor: pointer; color: var(--text); white-space: nowrap; border: none; background: none; font-size: 12px; }
+    .bm:hover { background: var(--hover); }
+    .bm img { width: 14px; height: 14px; }
+
+    /* Info bar */
+    #infobar { display: none; align-items: center; gap: 10px; padding: 6px 12px; background: #2d2e31; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px; flex-shrink: 0; }
+    #infobar.show { display: flex; }
+    #infobar span { flex: 1; }
+    .link-btn { border: none; background: none; color: var(--accent); cursor: pointer; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+    .link-btn:hover { background: var(--hover); }
+
+    /* Loading bar */
+    #loadbar { height: 2px; background: transparent; flex-shrink: 0; position: relative; overflow: hidden; }
+    #loadbar.on::after { content: ''; position: absolute; left: -40%; top: 0; height: 100%; width: 40%; background: var(--accent); animation: load 1.1s ease-in-out infinite; }
+    @keyframes load { to { left: 100%; } }
+
+    /* Content */
+    #content { flex: 1; position: relative; background: #fff; }
+    #content iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #fff; display: none; }
+    #content iframe.show { display: block; }
+
+    /* New tab page */
+    #ntp { position: absolute; inset: 0; background: var(--bg); display: none; flex-direction: column; align-items: center; padding-top: 12vh; overflow: auto; }
+    #ntp.show { display: flex; }
+    #ntp h1 { display: flex; align-items: center; gap: 12px; font-size: 34px; font-weight: 600; margin: 0 0 28px; }
+    #ntp h1 img { width: 40px; height: 40px; }
+    #ntp-search { width: min(580px, 86%); display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; border-radius: 23px; background: #303134; border: 1px solid #5f6368; }
+    #ntp-search:focus-within { background: #3c4043; }
+    #ntp-input { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: 16px; }
+    #ntp-input::placeholder { color: var(--muted); }
+    #shortcuts { display: grid; grid-template-columns: repeat(auto-fill, 96px); justify-content: center; gap: 10px; width: min(640px, 90%); margin-top: 36px; }
+    .sc { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px; border-radius: 8px; cursor: pointer; border: none; background: none; }
+    .sc:hover { background: var(--hover); }
+    .sc .sc-icon { width: 44px; height: 44px; border-radius: 50%; background: #303134; display: flex; align-items: center; justify-content: center; }
+    .sc .sc-icon img { width: 22px; height: 22px; }
+    .sc span { font-size: 12px; max-width: 88px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+    /* Menu */
+    #menu { position: absolute; top: 80px; right: 8px; width: 240px; background: #292a2d; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.5); padding: 6px 0; display: none; z-index: 20; }
+    #menu.show { display: block; }
+    .mi { display: block; width: 100%; text-align: left; padding: 8px 16px; border: none; background: none; cursor: pointer; font-size: 13px; }
+    .mi:hover { background: var(--hover); }
+    .msep { height: 1px; background: var(--border); margin: 6px 0; }
+
+    /* Settings */
+    #settings { position: absolute; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 30; }
+    #settings.show { display: flex; }
+    .sheet { width: min(520px, 92%); max-height: 90%; overflow: auto; background: #292a2d; border-radius: 12px; padding: 22px 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.6); }
+    .sheet h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; }
+    .row { margin-bottom: 16px; }
+    .row label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .row p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .row select, .row input[type=text] { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid #5f6368; background: var(--bg); color: var(--text); font-size: 13px; outline: none; }
+    .row select:focus, .row input[type=text]:focus { border-color: var(--accent); }
+    .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+    .btn { padding: 8px 16px; border-radius: 6px; border: 1px solid #5f6368; background: none; cursor: pointer; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #202124; font-weight: 600; }
+    #proxy-status { font-size: 12px; margin-top: 6px; }
+    #proxy-status.ok { color: #81c995; }
+    #proxy-status.bad { color: #f28b82; }
+</style>
 </head>
 <body>
+<div id="app">
+    <div id="tabstrip">
+        <div id="tabs" style="display:flex;flex:1;min-width:0;gap:2px;align-items:flex-end;"></div>
+        <button id="newtab-btn" title="New tab (Ctrl+T)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div id="toolbar">
+        <button class="tb-btn" id="back" title="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <button class="tb-btn" id="forward" title="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <button class="tb-btn" id="reload" title="Reload"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+        <button class="tb-btn" id="home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+        <div id="omnibox">
+            <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <input id="address" type="text" placeholder="Search Figure or type a URL" autocomplete="off" spellcheck="false">
+            <span id="mode-pill" title="How pages are loaded. Click to change."></span>
+        </div>
+        <button class="tb-btn" id="popout" title="Open this page in a new browser tab"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+        <button class="tb-btn" id="menu-btn" title="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+    </div>
+    <div id="bookmarks"></div>
+    <div id="infobar">
+        <span id="infotext"></span>
+        <button class="link-btn" id="info-open">Open in new tab</button>
+        <button class="link-btn" id="info-setup">Set up proxy</button>
+        <button class="link-btn" id="info-close" title="Hide">✕</button>
+    </div>
+    <div id="loadbar"></div>
+    <div id="content">
+        <div id="ntp">
+            <h1><img src="https://www.google.com/s2/favicons?domain=duckduckgo.com&sz=64" alt="">Figure Search</h1>
+            <div id="ntp-search">
+                <svg viewBox="0 0 24 24" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                <input id="ntp-input" type="text" placeholder="Search Figure or type a URL" autocomplete="off" spellcheck="false">
+            </div>
+            <div id="shortcuts"></div>
+        </div>
+    </div>
 
-    <iframe src="https://browser.workerlo.workers.dev/" allowfullscreen></iframe>
+    <div id="menu">
+        <button class="mi" data-act="newtab">New tab</button>
+        <button class="mi" data-act="popout">Open page in a new browser tab</button>
+        <div class="msep"></div>
+        <button class="mi" data-act="settings">Settings</button>
+        <button class="mi" data-act="classic">Classic Figure browser</button>
+    </div>
 
+    <div id="settings">
+        <div class="sheet">
+            <h2>Figure Web settings</h2>
+            <div class="row">
+                <label for="set-engine">Search engine</label>
+                <select id="set-engine">
+                    <option value="google">Google</option>
+                    <option value="duckduckgo">DuckDuckGo</option>
+                    <option value="bing">Bing</option>
+                </select>
+            </div>
+            <div class="row">
+                <label for="set-proxy">Proxy address</label>
+                <input type="text" id="set-proxy" placeholder="https://your-proxy.your-name.workers.dev" spellcheck="false" autocomplete="off">
+                <div id="proxy-status"></div>
+                <p>Most big sites refuse to open inside another page, so they need a proxy. Host the free one in this repo's <b>worker/figure-proxy.js</b> on Cloudflare Workers and paste its address here. Leave it empty to load sites directly (only sites that allow it will show).</p>
+            </div>
+            <div class="row">
+                <label for="set-mode">Use the proxy for</label>
+                <select id="set-mode">
+                    <option value="all">Every site</option>
+                    <option value="auto">Only sites known to block framing</option>
+                    <option value="off">Nothing (load everything directly)</option>
+                </select>
+            </div>
+            <div class="actions">
+                <button class="btn" id="set-test">Test proxy</button>
+                <button class="btn" id="set-cancel">Cancel</button>
+                <button class="btn primary" id="set-save">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    var STORE_KEY = 'figure_web_settings_v1';
+    var TABS_KEY = 'figure_web_tabs_v1';
+
+    var ENGINES = {
+        // igu=1 is Google's own setting that lets search results open inside a frame.
+        google: { name: 'Google', direct: 'https://www.google.com/search?igu=1&q=', proxied: 'https://www.google.com/search?q=' },
+        duckduckgo: { name: 'DuckDuckGo', direct: 'https://html.duckduckgo.com/html/?q=', proxied: 'https://duckduckgo.com/?q=' },
+        bing: { name: 'Bing', direct: 'https://www.bing.com/search?q=', proxied: 'https://www.bing.com/search?q=' }
+    };
+
+    var SHORTCUTS = [
+        { name: 'Google', url: 'https://www.google.com/?igu=1', domain: 'google.com' },
+        { name: 'DuckDuckGo', url: 'https://duckduckgo.com/', domain: 'duckduckgo.com' },
+        { name: 'Bing', url: 'https://www.bing.com/', domain: 'bing.com' },
+        { name: 'Wikipedia', url: 'https://www.wikipedia.org/', domain: 'wikipedia.org' },
+        { name: 'YouTube', url: 'https://www.youtube.com/', domain: 'youtube.com' },
+        { name: 'Roblox', url: 'https://www.roblox.com/', domain: 'roblox.com' },
+        { name: 'Reddit', url: 'https://www.reddit.com/', domain: 'reddit.com' },
+        { name: 'GitHub', url: 'https://github.com/', domain: 'github.com' }
+    ];
+    var BOOKMARKS = [
+        { name: 'YouTube', url: 'https://www.youtube.com/', domain: 'youtube.com' },
+        { name: 'Roblox', url: 'https://www.roblox.com/', domain: 'roblox.com' },
+        { name: 'Reddit', url: 'https://www.reddit.com/', domain: 'reddit.com' },
+        { name: 'Wikipedia', url: 'https://www.wikipedia.org/', domain: 'wikipedia.org' }
+    ];
+
+    // Sites that are known to refuse being shown inside a frame.
+    var BLOCKS_FRAMING = ['youtube.com', 'google.com', 'roblox.com', 'reddit.com', 'github.com', 'duckduckgo.com',
+        'twitter.com', 'x.com', 'facebook.com', 'instagram.com', 'discord.com', 'twitch.tv', 'tiktok.com',
+        'amazon.com', 'netflix.com', 'spotify.com', 'microsoft.com', 'apple.com', 'linkedin.com', 'stackoverflow.com'];
+
+    function loadJSON(key, fallback) {
+        try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
+    }
+    function saveJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+    var settings = Object.assign({ engine: 'google', proxy: '', mode: 'all' }, loadJSON(STORE_KEY, {}));
+
+    var $ = function (id) { return document.getElementById(id); };
+    var tabsEl = $('tabs'), contentEl = $('content'), ntp = $('ntp'), address = $('address');
+
+    var tabs = [];
+    var activeId = null;
+    var nextId = 1;
+    var infobarHidden = {};
+
+    function favicon(host) { return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=32'; }
+    function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+
+    function proxyBase() {
+        var p = (settings.proxy || '').trim();
+        if (!p) return '';
+        if (!/^https?:\/\//i.test(p)) p = 'https://' + p;
+        try { var u = new URL(p); return u.origin + '/'; } catch (e) { return ''; }
+    }
+
+    function siteBlocksFraming(url) {
+        var h = hostOf(url);
+        return BLOCKS_FRAMING.some(function (d) { return h === d || h.slice(-(d.length + 1)) === '.' + d; });
+    }
+
+    function useProxyFor(url) {
+        if (!proxyBase()) return false;
+        if (settings.mode === 'off') return false;
+        if (settings.mode === 'auto') return siteBlocksFraming(url);
+        return true;
+    }
+
+    // Turn what the user typed into a real address.
+    function toUrl(input) {
+        var s = String(input || '').trim();
+        if (!s) return '';
+        if (/^https?:\/\//i.test(s)) return s;
+        if (/^[a-z]+:/i.test(s) && !/^localhost:/i.test(s)) return searchUrl(s);
+        if (!/\s/.test(s) && (/^[^\s\/]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(s) || /^localhost(:\d+)?(\/.*)?$/i.test(s) || /^\d{1,3}(\.\d{1,3}){3}(:\d+)?(\/.*)?$/.test(s))) {
+            return 'https://' + s;
+        }
+        return searchUrl(s);
+    }
+
+    function searchUrl(q) {
+        var eng = ENGINES[settings.engine] || ENGINES.google;
+        return (proxyBase() && settings.mode !== 'off' ? eng.proxied : eng.direct) + encodeURIComponent(q);
+    }
+
+    // Without a proxy, swap a few addresses for versions that are allowed in frames.
+    function directFriendly(url) {
+        try {
+            var u = new URL(url);
+            var h = u.hostname.replace(/^www\./, '').replace(/^m\./, '');
+            if (h === 'youtube.com' && u.pathname === '/watch' && u.searchParams.get('v')) {
+                return 'https://www.youtube.com/embed/' + encodeURIComponent(u.searchParams.get('v')) + '?autoplay=1';
+            }
+            if (h === 'youtu.be' && u.pathname.length > 1) {
+                return 'https://www.youtube.com/embed/' + encodeURIComponent(u.pathname.slice(1)) + '?autoplay=1';
+            }
+            if (h === 'google.com' && (u.pathname === '/' || u.pathname === '/search' || u.pathname === '/webhp') && !u.searchParams.has('igu')) {
+                u.searchParams.set('igu', '1');
+                return u.href;
+            }
+        } catch (e) {}
+        return url;
+    }
+
+    function frameSrc(url) {
+        if (useProxyFor(url)) return proxyBase() + '?url=' + encodeURIComponent(url);
+        return directFriendly(url);
+    }
+
+    // ---------- Tabs ----------
+    function makeFrame() {
+        var f = document.createElement('iframe');
+        f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-read; clipboard-write; gamepad');
+        f.setAttribute('allowfullscreen', '');
+        f.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+        // No allow-top-navigation: a site can't take over the whole of Figure OS.
+        f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-pointer-lock allow-presentation allow-orientation-lock');
+        return f;
+    }
+
+    function createTab(url, activate) {
+        var tab = { id: nextId++, url: '', title: 'New Tab', history: [], index: -1, frame: null, loading: false };
+        tabs.push(tab);
+        if (activate !== false) activeId = tab.id;
+        if (url) navigate(tab, url, true);
+        render();
+        persist();
+        return tab;
+    }
+
+    function closeTab(id) {
+        var i = tabs.findIndex(function (t) { return t.id === id; });
+        if (i < 0) return;
+        var t = tabs[i];
+        if (t.frame) t.frame.remove();
+        tabs.splice(i, 1);
+        if (!tabs.length) { createTab('', true); return; }
+        if (activeId === id) activeId = tabs[Math.min(i, tabs.length - 1)].id;
+        render();
+        persist();
+    }
+
+    function activeTab() { return tabs.find(function (t) { return t.id === activeId; }); }
+
+    function loadInto(tab, url) {
+        tab.url = url;
+        tab.title = hostOf(url) || url;
+        tab.loading = true;
+        tab.pendingLoad = true;
+        if (!tab.frame) {
+            tab.frame = makeFrame();
+            tab.frame.addEventListener('load', function () {
+                tab.loading = false;
+                // Same-origin pages (like the proxy's own error pages) can tell us their title.
+                try { var d = tab.frame.contentDocument; if (d && d.title) tab.title = d.title; } catch (e) {}
+                render();
+            });
+            contentEl.appendChild(tab.frame);
+        }
+        var src = frameSrc(url);
+        try {
+            if (tab.frame.contentWindow && tab.frame.getAttribute('src')) tab.frame.contentWindow.location.replace(src);
+            else tab.frame.src = src;
+        } catch (e) { tab.frame.src = src; }
+        tab.viaProxy = useProxyFor(url);
+    }
+
+    function navigate(tab, input, fromUser) {
+        var url = toUrl(input);
+        if (!url) return;
+        tab.history = tab.history.slice(0, tab.index + 1);
+        tab.history.push(url);
+        tab.index = tab.history.length - 1;
+        loadInto(tab, url);
+        render();
+        persist();
+    }
+
+    function goBack() {
+        var t = activeTab(); if (!t) return;
+        if (!t.url && t.index >= 0) { loadInto(t, t.history[t.index]); }
+        else if (t.index > 0) { t.index--; loadInto(t, t.history[t.index]); }
+        else if (t.index === 0) { t.index = -1; showNewTabPage(t); }
+        render(); persist();
+    }
+    function goForward() {
+        var t = activeTab(); if (!t) return;
+        if (!t.url && t.index === -1 && t.history.length) { t.index = 0; loadInto(t, t.history[0]); render(); persist(); }
+        else if (t.index < t.history.length - 1) { t.index++; loadInto(t, t.history[t.index]); render(); persist(); }
+    }
+    function reload() { var t = activeTab(); if (t && t.url) { loadInto(t, t.url); render(); } }
+    function showNewTabPage(t) {
+        t.url = ''; t.title = 'New Tab'; t.loading = false;
+        if (t.frame) { t.frame.remove(); t.frame = null; }
+    }
+    function goHome() {
+        var t = activeTab(); if (!t) return;
+        showNewTabPage(t);
+        render(); persist();
+        setTimeout(function () { $('ntp-input').focus(); }, 0);
+    }
+    function popOut() {
+        var t = activeTab(); if (!t || !t.url) return;
+        window.open(t.url, '_blank', 'noopener');
+    }
+
+    // Pages loaded through the proxy tell us when they change page or open a new tab.
+    window.addEventListener('message', function (e) {
+        var d = e.data;
+        if (!d || typeof d !== 'object' || !d.figureProxy) return;
+        var base = proxyBase();
+        if (!base || e.origin + '/' !== base) return;
+        var tab = tabs.find(function (t) { return t.frame && t.frame.contentWindow === e.source; });
+        if (!tab) return;
+        var url = typeof d.url === 'string' ? d.url : '';
+        if (!/^https?:\/\//i.test(url)) return;
+        if (d.figureProxy === 'open') { createTab(url, true); return; }
+        if (d.figureProxy === 'nav') {
+            if (tab.pendingLoad) {
+                // The page we asked for (maybe after a redirect).
+                if (tab.index >= 0) tab.history[tab.index] = url;
+                tab.pendingLoad = false;
+            } else if (url !== tab.history[tab.index]) {
+                if (tab.index > 0 && url === tab.history[tab.index - 1]) tab.index--;
+                else if (url === tab.history[tab.index + 1]) tab.index++;
+                else { tab.history = tab.history.slice(0, tab.index + 1); tab.history.push(url); tab.index = tab.history.length - 1; }
+            }
+            tab.url = url;
+            if (typeof d.title === 'string' && d.title.trim()) tab.title = d.title.trim().slice(0, 200);
+            tab.loading = false;
+            render(); persist();
+        }
+    });
+
+    // ---------- Rendering ----------
+    function render() {
+        tabsEl.innerHTML = '';
+        tabs.forEach(function (t) {
+            var el = document.createElement('div');
+            el.className = 'tab' + (t.id === activeId ? ' active' : '');
+            el.title = t.title + (t.url ? '\n' + t.url : '');
+            var icon;
+            if (t.url) { icon = document.createElement('img'); icon.src = favicon(hostOf(t.url)); icon.alt = ''; }
+            else { icon = document.createElement('span'); icon.className = 'tab-dot'; }
+            var title = document.createElement('span');
+            title.className = 'tab-title';
+            title.textContent = t.loading ? 'Loading…' : t.title;
+            var close = document.createElement('button');
+            close.className = 'tab-close';
+            close.title = 'Close tab';
+            close.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+            close.addEventListener('click', function (ev) { ev.stopPropagation(); closeTab(t.id); });
+            el.addEventListener('mousedown', function (ev) { if (ev.button === 1) { ev.preventDefault(); closeTab(t.id); } });
+            el.addEventListener('click', function () { activeId = t.id; render(); persist(); });
+            el.appendChild(icon); el.appendChild(title); el.appendChild(close);
+            tabsEl.appendChild(el);
+        });
+
+        var t = activeTab();
+        tabs.forEach(function (x) { if (x.frame) x.frame.classList.toggle('show', x === t && !!x.url); });
+        var onNtp = !t || !t.url;
+        ntp.classList.toggle('show', onNtp);
+        if (document.activeElement !== address) address.value = onNtp ? '' : t.url;
+        $('back').disabled = !t || t.index < 0;
+        $('forward').disabled = !t || (t.index >= t.history.length - 1 && !(t.index === -1 && t.history.length));
+        $('reload').disabled = onNtp;
+        $('popout').disabled = onNtp;
+        $('loadbar').classList.toggle('on', !!(t && t.loading && t.url));
+
+        var pill = $('mode-pill');
+        if (onNtp) { pill.style.display = 'none'; }
+        else {
+            pill.style.display = '';
+            pill.textContent = t.viaProxy ? 'Proxy' : 'Direct';
+            pill.className = t.viaProxy ? '' : 'direct';
+        }
+
+        // Explain blank pages when a site was loaded directly.
+        var info = $('infobar');
+        var showInfo = !onNtp && !t.viaProxy && !infobarHidden[t.id] && !/youtube\.com\/embed\//.test(frameSrc(t.url));
+        if (showInfo) {
+            $('infotext').textContent = proxyBase()
+                ? 'Loaded directly. If the page stays blank, this site blocks being shown inside Figure OS.'
+                : 'If the page stays blank, this site blocks being shown inside Figure OS. A proxy fixes that.';
+            $('info-setup').textContent = proxyBase() ? 'Proxy settings' : 'Set up proxy';
+        }
+        info.classList.toggle('show', !!showInfo);
+    }
+
+    function persist() {
+        saveJSON(TABS_KEY, {
+            active: tabs.findIndex(function (t) { return t.id === activeId; }),
+            tabs: tabs.map(function (t) { return { url: t.url, title: t.title, history: t.history.slice(-50), index: Math.min(t.index, 49) }; })
+        });
+    }
+
+    function restore() {
+        var saved = loadJSON(TABS_KEY, null);
+        if (!saved || !Array.isArray(saved.tabs) || !saved.tabs.length) { createTab('', true); return; }
+        saved.tabs.slice(0, 20).forEach(function (s, i) {
+            var tab = { id: nextId++, url: '', title: 'New Tab', history: Array.isArray(s.history) ? s.history.filter(function (h) { return typeof h === 'string'; }) : [], index: typeof s.index === 'number' ? s.index : -1, frame: null, loading: false };
+            tabs.push(tab);
+            if (typeof s.url === 'string' && /^https?:\/\//i.test(s.url)) {
+                tab.url = s.url; tab.title = s.title || hostOf(s.url);
+                // Only load the tab you were on; others load when you open them.
+                if (i === saved.active) loadInto(tab, s.url);
+            }
+        });
+        var a = tabs[saved.active] || tabs[0];
+        activeId = a.id;
+        render();
+    }
+
+    function ensureLoaded(t) { if (t && t.url && !t.frame) loadInto(t, t.url); }
+
+    // ---------- New tab page & bookmarks ----------
+    function buildShortcuts() {
+        var sc = $('shortcuts');
+        SHORTCUTS.forEach(function (s) {
+            var b = document.createElement('button');
+            b.className = 'sc';
+            b.innerHTML = '<div class="sc-icon"><img alt=""></div><span></span>';
+            b.querySelector('img').src = favicon(s.domain);
+            b.querySelector('span').textContent = s.name;
+            b.addEventListener('click', function () { navigate(activeTab(), s.url, true); });
+            sc.appendChild(b);
+        });
+        var bm = $('bookmarks');
+        BOOKMARKS.forEach(function (s) {
+            var b = document.createElement('button');
+            b.className = 'bm';
+            b.innerHTML = '<img alt=""><span></span>';
+            b.querySelector('img').src = favicon(s.domain);
+            b.querySelector('span').textContent = s.name;
+            b.addEventListener('click', function () { navigate(activeTab(), s.url, true); });
+            bm.appendChild(b);
+        });
+    }
+
+    // ---------- Settings ----------
+    function openSettings() {
+        $('set-engine').value = settings.engine;
+        $('set-proxy').value = settings.proxy;
+        $('set-mode').value = settings.mode;
+        $('proxy-status').textContent = '';
+        $('proxy-status').className = '';
+        $('settings').classList.add('show');
+        $('menu').classList.remove('show');
+    }
+    function closeSettings() { $('settings').classList.remove('show'); }
+    function saveSettings() {
+        settings.engine = $('set-engine').value;
+        settings.proxy = $('set-proxy').value.trim();
+        settings.mode = $('set-mode').value;
+        saveJSON(STORE_KEY, settings);
+        closeSettings();
+        reload();
+        render();
+    }
+    function testProxy() {
+        var st = $('proxy-status');
+        var p = $('set-proxy').value.trim();
+        if (!p) { st.textContent = 'Paste the proxy address first.'; st.className = 'bad'; return; }
+        if (!/^https?:\/\//i.test(p)) p = 'https://' + p;
+        var base;
+        try { base = new URL(p).origin + '/'; } catch (e) { st.textContent = "That isn't a web address."; st.className = 'bad'; return; }
+        st.textContent = 'Testing…'; st.className = '';
+        fetch(base + '?url=' + encodeURIComponent('https://example.com/'))
+            .then(function (r) { return r.text().then(function (txt) { return { ok: r.ok, txt: txt }; }); })
+            .then(function (r) {
+                if (r.ok && /Example Domain/i.test(r.txt)) { st.textContent = 'The proxy works.'; st.className = 'ok'; }
+                else { st.textContent = 'The proxy answered, but not as expected. Check that it runs worker/figure-proxy.js.'; st.className = 'bad'; }
+            })
+            .catch(function () { st.textContent = "Couldn't reach the proxy. Check the address."; st.className = 'bad'; });
+    }
+
+    // ---------- Wiring ----------
+    function submitFrom(input) {
+        var v = input.value;
+        if (!v.trim()) return;
+        navigate(activeTab(), v, true);
+        input.blur();
+    }
+    address.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitFrom(address); if (e.key === 'Escape') { address.blur(); render(); } });
+    address.addEventListener('focus', function () { address.select(); });
+    address.addEventListener('blur', function () { setTimeout(render, 0); });
+    $('ntp-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') { submitFrom($('ntp-input')); $('ntp-input').value = ''; } });
+
+    $('back').addEventListener('click', goBack);
+    $('forward').addEventListener('click', goForward);
+    $('reload').addEventListener('click', reload);
+    $('home').addEventListener('click', goHome);
+    $('popout').addEventListener('click', popOut);
+    $('newtab-btn').addEventListener('click', function () { createTab('', true); setTimeout(function () { $('ntp-input').focus(); }, 0); });
+    $('mode-pill').addEventListener('click', openSettings);
+
+    $('menu-btn').addEventListener('click', function (e) { e.stopPropagation(); $('menu').classList.toggle('show'); });
+    document.addEventListener('click', function (e) { if (!$('menu').contains(e.target)) $('menu').classList.remove('show'); });
+    $('menu').addEventListener('click', function (e) {
+        var act = e.target.getAttribute && e.target.getAttribute('data-act');
+        $('menu').classList.remove('show');
+        if (act === 'newtab') createTab('', true);
+        else if (act === 'popout') popOut();
+        else if (act === 'settings') openSettings();
+        else if (act === 'classic') location.href = 'classic.html';
+    });
+
+    $('info-open').addEventListener('click', popOut);
+    $('info-setup').addEventListener('click', openSettings);
+    $('info-close').addEventListener('click', function () { var t = activeTab(); if (t) infobarHidden[t.id] = true; render(); });
+
+    $('set-save').addEventListener('click', saveSettings);
+    $('set-cancel').addEventListener('click', closeSettings);
+    $('set-test').addEventListener('click', testProxy);
+    $('settings').addEventListener('click', function (e) { if (e.target === $('settings')) closeSettings(); });
+
+    document.addEventListener('keydown', function (e) {
+        var mod = e.ctrlKey || e.metaKey;
+        if (mod && (e.key === 't' || e.key === 'T')) { e.preventDefault(); createTab('', true); setTimeout(function () { $('ntp-input').focus(); }, 0); }
+        else if (mod && (e.key === 'w' || e.key === 'W')) { e.preventDefault(); closeTab(activeId); }
+        else if (mod && (e.key === 'l' || e.key === 'L')) { e.preventDefault(); address.focus(); }
+        else if (e.key === 'F5' || (mod && (e.key === 'r' || e.key === 'R'))) { e.preventDefault(); reload(); }
+        else if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); goBack(); }
+        else if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); goForward(); }
+        else if (e.key === 'Escape') { $('menu').classList.remove('show'); closeSettings(); }
+    });
+
+    // Load background tabs only when you switch to them.
+    var origRender = render;
+    render = function () { ensureLoaded(activeTab()); origRender(); };
+
+    buildShortcuts();
+    restore();
+})();
+</script>
 </body>
 </html>
