@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Figure OS</title>
+    <script>
+        (function() {
+            try {
+                var path = window.location.pathname || '/';
+                if (!/\/set-up(\.html)?\/?$/i.test(path)) {
+                    var raw = localStorage.getItem('figure_os_step1_v8');
+                    var st = raw ? JSON.parse(raw) : null;
+                    if (!st || st.setupCompleted !== true) {
+                        if (window.location.protocol === 'file:') {
+                            window.location.replace('set-up.html');
+                        } else {
+                            var base = path.replace(/\/index\.html$/i, '/');
+                            if (!base.endsWith('/')) base += '/';
+                            window.location.replace(window.location.origin + base + 'set-up');
+                        }
+                    }
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="icon" type="image/png" href="Videos/Figure.PNG">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700;800&family=Roboto:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @font-face {
+            font-family: 'Electroharmonix';
+            src: url('https://db.onlinewebfonts.com/t/fd2bf4b7a257640325d09d1be945e924.woff2') format('woff2'),
+                 url('https://db.onlinewebfonts.com/t/fd2bf4b7a257640325d09d1be945e924.woff') format('woff'),
+                 url('https://db.onlinewebfonts.com/t/fd2bf4b7a257640325d09d1be945e924.ttf') format('truetype');
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Azonix';
+            src: url('https://db.onlinewebfonts.com/t/04e1f7fb2b58d60eb24df50a9807fa36.woff2') format('woff2');
+            font-display: swap;
+        }
+    </style>
+    <link rel="stylesheet" href="style.css">
+    <style id="custom-app-style"></style>
+    <style id="system-theme-override"></style>
+    <style id="figure-boot-styles"></style>
+    <style id="dynamic-os-dock-style"></style>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+    <svg width="0" height="0" style="position:absolute; pointer-events:none;">
+        <defs>
+          <mask id="appleIosMask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox">
+            <rect width="1" height="1" fill="black" />
+            <circle cx="0.5" cy="0.5" r="0.22" stroke="white" stroke-width="0.04" fill="none" />
+            <path id="svgPiePath" d="" fill="white" />
+          </mask>
+        </defs>
+    </svg>
+
+    <div id="mobile-warning">
+        <div class="mobile-box">
+            <i class="fas fa-desktop"></i>
+            <h2>DESKTOP RECOMMENDED</h2>
+            <p>Figure OS is designed for desktop monitors. Tap anywhere to continue.</p>
+        </div>
+    </div>
+
+    <div id="boot-layer">
+        <video id="boot-video" playsinline preload="auto"></video>
+        <div id="boot-content">
+            <div class="boot-logo-container">
+                <div class="boot-logo">FIGURE</div>
+                <div class="boot-version-badge">V3</div>
+            </div>
+            <div class="boot-progress-container">
+                <div class="boot-progress-bar"></div>
+            </div>
+            <button id="boot-btn" onclick="startBootSequence()">START</button>
+            <div class="boot__hint">Press ENTER twice to skip</div>
+        </div>
+    </div>
+
+    <div id="lock-screen" data-mode="sddm" data-theme="obsidian">
+        <div class="lock-bg-layer">
+            <canvas id="ambient-canvas"></canvas>
+            <video id="lock-video" loop muted playsinline preload="auto" class="hidden-media"></video>
+            <img id="lock-img" class="hidden-media" alt="Lock Background">
+        </div>
+
+        <div class="lock-topbar">
+            <div class="clean-pill" id="lock-battery-pill">
+                <svg width="24" height="13" viewBox="0 0 24 13" fill="none">
+                    <rect x="0.75" y="1" width="19.5" height="11" rx="3.2" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3"/>
+                    <rect id="lock-battery-rect" x="2.6" y="2.8" width="15.8" height="7.4" rx="1.6" fill="var(--lock-theme-primary)"/>
+                    <path d="M21.8 4.4v4.2a1.3 1.3 0 0 0 0-4.2z" fill="currentColor" fill-opacity="0.55"/>
+                </svg>
+                <i class="fa-solid fa-bolt" id="lock-battery-bolt" style="display:none; font-size:10px; color:var(--lock-theme-secondary);"></i>
+                <span id="lock-battery-pct">100%</span>
+            </div>
+            <button type="button" class="clean-pill" id="toggle-mode-panel-btn">
+                <svg width="15" height="15" viewBox="0 0 18 18" fill="none"><rect x="1.5" y="2.2" width="15" height="13.6" rx="3" stroke="currentColor" stroke-width="1.5"/><line x1="7" y1="2.5" x2="7" y2="15.5" stroke="currentColor" stroke-width="1.4"/><line x1="7.3" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="1.4"/></svg>
+                <span>Modes</span>
+            </button>
+        </div>
+
+        <div class="lock-stage-wrapper" id="lock-stage-wrapper">
+            <div class="lock-mode-pane mode-sddm" id="sddm-pane">
+                <div class="sddm-clock-wrap" id="sddm-clock-el">
+                    <div class="sddm-clock-main"><span class="clock-hh-tone" data-clock-hh>07</span><span class="clock-sep-tone">:</span><span class="clock-mm-tone" data-clock-mm>45</span><span class="clock-ampm-inline" data-clock-ampm></span></div>
+                </div>
+                <div class="sddm-idle-meta">
+                    <div class="sddm-idle-date" data-date-full>Friday, 04 December</div>
+                    <div class="sddm-idle-hint" id="sddm-hint-btn"><i class="fa-solid fa-arrow-up"></i><span>Click or press any key</span></div>
+                </div>
+                <div class="sddm-auth-card-slot" id="sddm-auth-card-slot">
+                    <div class="auth-glass-card" id="sddm-auth-card">
+                        <div class="lock-pfp-circle" data-user-pfp></div>
+                        <div class="auth-greeting"><strong data-user-greeting>Good evening, User</strong><span class="region-inline-badge"><span class="region-mini-flag" data-region-flag></span><span data-region-label>New York</span></span></div>
+                        <div class="auth-form" id="sddm-auth-form"></div>
+                        <button type="button" class="auth-cancel-link" id="sddm-cancel-btn">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lock-mode-pane mode-stacked">
+                <div class="stacked-clock-block"><span class="stacked-hh" data-clock-hh>07</span><span class="stacked-mm" data-clock-mm>45</span><span class="stacked-clock-ampm" data-clock-ampm></span></div>
+                <div class="stacked-date-line" data-date-full>Friday, 04 December</div>
+                <div class="stacked-user-card" id="stacked-auth-card">
+                    <div class="stacked-user-head"><div class="small-pfp" data-user-pfp></div><div class="stacked-user-meta"><strong data-user-greeting>Good evening, User</strong><span class="region-inline-badge"><span class="region-mini-flag" data-region-flag></span><span data-region-label>New York</span></span></div></div>
+                    <div class="auth-form" id="stacked-auth-form"></div>
+                </div>
+            </div>
+
+            <div class="lock-mode-pane mode-bento">
+                <div class="bento-grid">
+                    <div class="bento-card">
+                        <div>
+                            <div class="bento-cal-header"><strong id="bento-cal-month">December</strong><span id="bento-cal-year">2026</span></div>
+                            <div class="bento-cal-grid" id="bento-cal-grid"></div>
+                        </div>
+                        <div style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; font-size:11.5px; color:var(--lock-text-muted);"><span class="region-inline-badge"><span class="region-mini-flag" data-region-flag></span><span data-region-label>New York</span></span><span data-format-label>12H</span></div>
+                    </div>
+                    <div class="bento-card" id="bento-auth-card">
+                        <div>
+                            <div class="bento-clock-stack"><span class="clock-hh-tone" data-clock-hh>07</span><span class="clock-sep-tone">:</span><span class="clock-mm-tone" data-clock-mm>45</span><span style="font-size:13px; font-weight:700; color:var(--lock-theme-secondary); margin-left:6px;" data-clock-ampm></span></div>
+                            <div class="bento-sub-date" data-date-full>Friday, 04 December</div>
+                        </div>
+                        <div class="bento-auth-box">
+                            <div class="stacked-user-head"><div class="small-pfp" data-user-pfp></div><div class="stacked-user-meta"><strong data-user-greeting>Good evening, User</strong><span data-date-short>Fri, Dec 04</span></div></div>
+                            <div class="auth-form" id="bento-auth-form"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lock-mode-pane mode-minimal">
+                <div class="minimal-bottom-row">
+                    <div>
+                        <div class="minimal-time-big"><span class="clock-hh-tone" data-clock-hh>07</span><span class="clock-sep-tone">:</span><span class="clock-mm-tone" data-clock-mm>45</span><span class="clock-ampm-inline" data-clock-ampm></span></div>
+                        <div class="minimal-date-sub" data-date-full>Friday, 04 December</div>
+                    </div>
+                    <div class="minimal-dock-wrap">
+                        <div class="minimal-auth-popover" id="minimal-auth-popover"></div>
+                        <div class="minimal-dock-pill" id="minimal-auth-card">
+                            <div class="small-pfp" data-user-pfp></div>
+                            <div class="minimal-pill-user"><strong data-user-name>User</strong><span class="region-inline-badge" style="justify-content:flex-start;"><span class="region-mini-flag" data-region-flag></span><span data-region-label>New York</span></span></div>
+                            <div id="minimal-auth-controls" style="display:flex; align-items:center; gap:8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lock-mode-pane mode-classic">
+                <div class="classic-clock-top">
+                    <div class="classic-clock-num"><span class="clock-hh-tone" data-clock-hh>07</span><span class="clock-sep-tone">:</span><span class="clock-mm-tone" data-clock-mm>45</span><span class="clock-ampm-inline" data-clock-ampm></span></div>
+                    <div class="classic-date-num" data-date-full>Friday, 04 December</div>
+                </div>
+                <div class="classic-center-profile" id="classic-auth-card">
+                    <div class="lock-pfp-circle" data-user-pfp></div>
+                    <div class="auth-greeting"><strong data-user-greeting>Good evening, User</strong><span class="region-inline-badge"><span class="region-mini-flag" data-region-flag></span><span data-region-label>New York</span></span></div>
+                    <div class="auth-form" id="classic-auth-form"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lock-extras-dock" onclick="event.stopPropagation()">
+            <div class="lock-quick-apps" id="lock-quick-apps-container"></div>
+            <div id="lock-widgets-container"></div>
+        </div>
+
+        <div class="lock-bottom-bar">
+            <div class="lock-bottom-left">
+                <button type="button" class="clean-pill" id="toggle-noti-btn">
+                    <span class="noti-bell-stack" id="noti-bell-stack"><i class="fa-solid fa-bell bell-normal"></i><i class="fa-solid fa-bell-slash bell-slash"></i></span>
+                    <span class="noti-label-morph" id="noti-count-label">0</span>
+                </button>
+            </div>
+            <div class="lock-power-actions">
+                <button type="button" class="circle-action-btn" id="btn-dnd" title="Do Not Disturb"><i class="fa-solid fa-moon"></i></button>
+                <button type="button" class="circle-action-btn" id="btn-restart" title="Restart"><i class="fa-solid fa-rotate-right"></i></button>
+                <button type="button" class="circle-action-btn" id="btn-poweroff" title="Power Off"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+        </div>
+
+        <div class="floating-drawer" id="mode-panel">
+            <div class="drawer-head"><h3>Appearance</h3><button type="button" class="drawer-close-btn" id="close-mode-panel-btn"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="drawer-section"><span class="drawer-section-title">Layout Mode</span><div class="modes-grid" id="modes-grid"></div></div>
+            <div class="drawer-section"><span class="drawer-section-title">Clock &amp; Wave Theme</span><div class="theme-dots-row" id="theme-dots-row"></div></div>
+            <div class="drawer-section">
+                <span class="drawer-section-title">Backdrop</span>
+                <div class="backdrop-chips" id="backdrop-chips">
+                    <button type="button" class="chip-btn selected" data-bg="wallpaper">Default</button>
+                    <button type="button" class="chip-btn" data-bg="silk">Silk Waves</button>
+                    <button type="button" class="chip-btn" data-bg="monolith">Monolith</button>
+                    <button type="button" class="chip-btn" data-bg="prism">Prism Arcs</button>
+                    <button type="button" class="chip-btn" data-bg="stars">Shooting Stars</button>
+                </div>
+                <button type="button" class="drawer-row-btn" id="lock-change-wallpaper-btn" style="margin-top:4px;"><span>Change Wallpaper</span><i class="fa-solid fa-image"></i></button>
+            </div>
+            <div class="drawer-section">
+                <span class="drawer-section-title">System</span>
+                <button type="button" class="drawer-row-btn" id="quick-toggle-format-btn"><span>Clock Format</span><strong id="quick-format-val">Normal (12H)</strong></button>
+                <button type="button" class="drawer-row-btn" id="rerun-setup-btn"><span>Run Setup</span><i class="fa-solid fa-rotate-right"></i></button>
+            </div>
+        </div>
+
+        <div class="noti-popover" id="noti-popover">
+            <div class="drawer-head"><h3>Notifications</h3><button type="button" class="setup-skip-btn" id="clear-noti-btn">Clear</button></div>
+            <div id="noti-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div class="power-curtain" id="power-curtain">
+            <div class="poweroff-sequence" id="poweroff-sequence" style="display:none;">
+                <div class="poweroff-emblem" id="poweroff-logo-slot"></div>
+                <div class="oled-line" id="oled-line"></div>
+                <div class="power-hint">Click anywhere to power on</div>
+            </div>
+            <div class="boot-logo-ring" id="boot-logo-ring" style="display:none;">
+                <svg class="boot-arc" viewBox="0 0 74 74" fill="none"><circle cx="37" cy="37" r="33" stroke="rgba(255,255,255,0.1)" stroke-width="2.5"/><path d="M37 4 A33 33 0 0 1 70 37" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                <div id="boot-logo-inner"></div>
+            </div>
+        </div>
+    </div>
+
+    <video id="bg-video" loop muted playsinline preload="auto" class="hidden-media"></video>
+    <img id="bg-img" class="hidden-media" alt="Desktop Background">
+    <canvas id="snow-fx"></canvas>
+    <canvas id="interactive-bg-canvas"></canvas>
+
+    <div id="hud-top">
+        <div class="hud-day electro-font" id="lbl-day">FRIDAY</div>
+    </div>
+
+    <div class="hud-left-controls">
+        <div class="hud-icon-btn" onclick="toggleControlCenter()" title="Control Center">
+            <i class="fas fa-sliders-h"></i>
+        </div>
+        <div class="hud-time" id="hud-live-time">00:00</div>
+    </div>
+
+    <div class="hud-right-controls">
+        <div class="hud-battery-pill" id="hud-battery-pill" title="Battery Status">
+            <div class="battery-meter-shell">
+                <div class="battery-meter-fill" id="hud-battery-meter-fill"></div>
+            </div>
+            <i class="fas fa-bolt" id="hud-battery-bolt" style="display:none;"></i>
+            <span id="hud-battery-level">100%</span>
+        </div>
+        <div class="hud-icon-btn" onclick="toggleNotificationHistory()" title="Notifications">
+            <i class="fas fa-bell"></i>
+        </div>
+    </div>
+
+    <div id="autosave-indicator">
+        <div class="autosave-spinner"></div>
+        <span class="autosave-label">SAVED</span>
+    </div>
+
+    <div id="sidebar-edge-trigger" oncontextmenu="openSidebarEdgeCtx(event)"></div>
+
+    <div id="right-sidebar" oncontextmenu="openSidebarCtx(event)">
+        <div class="sidebar__section">
+            <div class="widget-header">
+                <span class="widget-title">MEDIA</span>
+                <span class="widget-sub">NOW PLAYING</span>
+            </div>
+            <div class="sidebar__card" onclick="resumeSpotify()">
+                <img id="spotify-album-art" src="https://cdn.pixabay.com/photo/2016/10/22/00/15/spotify-1759471_1280.jpg" alt="Track Art">
+                <div class="sidebar__info">
+                    <strong id="spotify-track-name">Not Playing</strong>
+                    <small id="spotify-artist-name">Spotify</small>
+                </div>
+                <div class="sidebar-playback-indicator">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar__section">
+            <div class="widget-header">
+                <span class="widget-title">CONSOLE EMULATOR</span>
+                <span class="widget-sub">SUBSYSTEM</span>
+            </div>
+            <div class="sidebar__card" onclick="launchLastPlayed()">
+                <img id="last-game-icon" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-OeL_be7RFaoHi3PswkuAR5XcMgBNRDynsg&s" alt="PS5 Logo">
+                <div class="sidebar__info">
+                    <strong id="last-game-name">No Active App</strong>
+                    <small>PlayStation 5</small>
+                </div>
+                <i class="fas fa-chevron-right sidebar__chevron"></i>
+            </div>
+        </div>
+    </div>
+
+    <div id="fps-counter-wrapper" style="display:none;">
+        <div id="fps-counter">
+            <span id="fps-val">60</span> FPS
+        </div>
+    </div>
+
+    <div id="desktop-area"></div>
+    <div id="desktop-widgets-layer"></div>
+
+    <div id="snap-ghost"></div>
+    <div id="dock-snap-ghost"></div>
+
+    <div id="windows-layer"></div>
+
+    <div id="dock-trigger" class="dock-trigger-bottom"></div>
+    <div id="dock-wrapper" class="dock-wrap-bottom">
+        <div id="dock-drag-notch-wrap" class="dock-drag-notch-wrap" onmousedown="DragSystem.startDockDrag(event)">
+            <div class="dock-drag-notch"></div>
+        </div>
+        <div id="dock-container" class="dock-bottom"></div>
+        <div id="dock-widget-island" style="display:none;"></div>
+        <div id="taskbar-spotify-mini" style="display:none;" onclick="toggleApp('term')">
+            <img id="tb-spotify-art" src="https://cdn.pixabay.com/photo/2016/10/22/00/15/spotify-1759471_1280.jpg" alt="Mini Art">
+            <div class="tb-spotify-text">
+                <span id="tb-spotify-title">Not Playing</span>
+                <small id="tb-spotify-sub">Spotify</small>
+            </div>
+            <button class="tb-spotify-playbtn" onclick="event.stopPropagation(); window.Huberttogglespotifyplaybacknn();">
+                <i class="fas fa-play" id="tb-spotify-playicon"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="app-drawer">
+        <div class="drawer-content-box">
+            <div class="drawer-search-wrap">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="drawer-search-input" placeholder="Search all apps..." onkeyup="filterDrawer(this.value)">
+            </div>
+            <div id="drawer-search-results" style="display:none;"></div>
+            <div id="drawer-pages-wrapper">
+                <div id="drawer-pages-slides"></div>
+            </div>
+            <div id="drawer-dots"></div>
+        </div>
+        
+        <div id="drawer-tip-box" style="display:none;">
+            <div class="drawer-tip-content">
+                <span id="drawer-tip-text">Drag app to place on your homescreen</span>
+                <div class="drawer-tip-actions">
+                    <button id="drawer-tip-next-btn" onclick="Hubertadvancetourstepnn()">Next</button>
+                    <button id="drawer-tip-close-btn" onclick="Hubertclosetourguideenn()">✕</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="drawer-down-arrow" onclick="Huberttriggercloudscenenn()">
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </div>
+
+    <div id="figure-cloud-scene">
+        <div id="cloud-up-arrow" onclick="Hubertdismisscloudscenenn()">
+            <i class="fas fa-chevron-up"></i>
+        </div>
+        <canvas id="cloud-particles"></canvas>
+        <div class="cloud-center-box">
+            <div class="cloud-title">FIGURE CLOUD</div>
+            <button class="cloud-launch-btn" onclick="Hubertlaunchcloudappnn()">Launch Space</button>
+        </div>
+    </div>
+
+    <div id="control-center">
+        <div class="cc-header">
+            <h3>CONTROL CENTER</h3>
+            <button class="cc-close-btn" onclick="toggleControlCenter()">✕</button>
+        </div>
+        <div class="cc-grid">
+            <div class="cc-tile">
+                <div class="cc-tile-header"><i class="fas fa-volume-up"></i> Volume</div>
+                <input type="range" class="cc-slider" min="0" max="100" value="100" oninput="Hubertadjustsystemvolumeee(this.value)">
+            </div>
+            <div class="cc-tile">
+                <div class="cc-tile-header"><i class="fas fa-sun"></i> Brightness</div>
+                <input type="range" class="cc-slider" min="20" max="100" value="100" oninput="Hubertadjustsystembrightnessss(this.value)">
+            </div>
+        </div>
+
+        <div class="cc-section-title">QUICK PREFERENCES</div>
+        <div class="cc-options-list">
+            <div class="cc-option-row" onclick="openWallpaperMenu(); toggleControlCenter();" style="cursor:pointer;">
+                <span>Change Wallpaper</span>
+                <i class="fas fa-image"></i>
+            </div>
+            <div class="cc-option-row" onclick="toggleApp('settings'); toggleControlCenter();" style="cursor:pointer;">
+                <span>Open Settings</span>
+                <i class="fas fa-cog"></i>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification-history-tray">
+        <div class="cc-header">
+            <h3>NOTIFICATIONS</h3>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button class="noti-clear-all-btn" onclick="Hubertclearnotificationhistorynn()">Clear All</button>
+                <button class="cc-close-btn" onclick="toggleNotificationHistory()">✕</button>
+            </div>
+        </div>
+        <div id="noti-history-list" class="noti-history-scroll"></div>
+        <div id="noti-history-empty" class="noti-empty-message">No Notifications</div>
+    </div>
+
+    <div id="wallpaper-menu">
+        <div class="wp-modal-header">
+            <h2>WALLPAPER GALLERY</h2>
+            <i class="fas fa-times close-icon" onclick="Hubertclosewallpapermenuuu()"></i>
+        </div>
+        <div class="wp-controls-row">
+            <div class="segmented-control">
+                <label>
+                    <input type="radio" name="wpmd" value="both" checked>
+                    <span>All</span>
+                </label>
+                <label>
+                    <input type="radio" name="wpmd" value="home">
+                    <span>Desktop</span>
+                </label>
+                <label>
+                    <input type="radio" name="wpmd" value="lock">
+                    <span>Lock Screen</span>
+                </label>
+            </div>
+            <div class="loop-toggle-container">
+                <span class="loop-label">Loop Video</span>
+                <label class="switch">
+                    <input type="checkbox" id="wp-loop-chk" onchange="updateSysSetting('wpLoop', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+        <div class="wp-grid-container">
+            <div class="wp-section-title">UNLOCKED WALLPAPERS</div>
+            <div id="wp-grid-unlocked" class="wp-grid wp-grid-textmode"></div>
+            <div class="wp-section-title">LOCKED WALLPAPERS</div>
+            <div id="wp-grid-locked" class="wp-grid wp-grid-textmode"></div>
+        </div>
+    </div>
+
+    <div id="wallpaper-target-modal">
+        <div class="wp-target-modal-content">
+            <div class="wp-target-previews-row">
+                <div class="wp-mock-frame-container">
+                    <div style="font-size:11px;color:#666;font-weight:700;text-transform:uppercase;">Desktop Preview</div>
+                    <div id="wp-mock-desktop-frame"></div>
+                </div>
+                <div class="wp-mock-frame-container">
+                    <div style="font-size:11px;color:#666;font-weight:700;text-transform:uppercase;">Lock Screen Preview</div>
+                    <div id="wp-mock-lock-frame"></div>
+                </div>
+            </div>
+            <div class="wp-target-actions-row">
+                <button class="wp-target-btn" id="wp-set-desktop-btn">Set Desktop</button>
+                <button class="wp-target-btn" id="wp-set-lock-btn">Set Lock Screen</button>
+                <button class="wp-target-btn" id="wp-set-both-btn">Set Both</button>
+                <button class="wp-target-btn wp-target-btn-cancel" onclick="Hubertclosewptargetmodalnn()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="figurex-gamepad-modal">
+        <div class="figurex-modal-box">
+            <div class="figurex-icon-wrap">
+                <i class="fas fa-gamepad"></i>
+            </div>
+            <h2 class="figurex-title">CONTROLLER DETECTED</h2>
+            <p class="figurex-desc">Do you want to switch over to FigureX for a full console experience?</p>
+            <div class="figurex-actions">
+                <button class="figurex-btn figurex-btn-no" onclick="Hubertclosefigurexmodalnn()">No</button>
+                <button class="figurex-btn figurex-btn-yes" onclick="Hubertlaunchfigurexappnn()">Yes</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="android-install-modal">
+        <div class="android-installer-box">
+            <div class="android-installer-header">
+                <img id="android-install-icon" src="" alt="App Icon">
+                <div class="android-installer-title-wrap">
+                    <h3 id="android-install-title">App Name</h3>
+                    <p id="android-install-status">Do you want to install this application?</p>
+                </div>
+            </div>
+            <div class="android-installer-body">
+                <div class="android-progress-bar-bg">
+                    <div id="android-install-progress" class="android-progress-bar-fill"></div>
+                </div>
+                <span id="android-install-percent">0%</span>
+            </div>
+            <div class="android-installer-actions">
+                <button id="android-install-cancel-btn" class="android-btn android-btn-cancel" onclick="Hubertcancelandroidinstallnn()">Cancel</button>
+                <div id="android-install-done-actions" class="android-done-group" style="display:none;">
+                    <button class="android-btn" onclick="Hubertcloseandroidinstallmodalnn()">Done</button>
+                    <button class="android-btn android-btn-primary" onclick="Hubertopenandroidinstalledappnn()">Open</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="folder-view" onclick="Hubertclosefolderviewnn(event)">
+        <div class="folder-content-container">
+            <div class="folder-content-header">
+                <span id="folder-view-title">Folder</span>
+                <i class="fas fa-times" onclick="Hubertclosefolderviewnn(null)"></i>
+            </div>
+            <div id="folder-view-grid" class="folder-view-grid-layout"></div>
+        </div>
+    </div>
+
+    <div id="restore-session-dialog">
+        <div class="session-restore-box">
+            <div class="session-restore-info">
+                <span class="session-restore-title">Previous Session</span>
+                <p class="session-restore-desc">Reopen apps you were using?</p>
+            </div>
+            <div class="session-restore-buttons">
+                <button class="session-btn session-btn-confirm" onclick="Hubertslowsessiondecidenn(true)">Restore</button>
+                <button class="session-btn session-btn-dismiss" onclick="Hubertslowsessiondecidenn(false)">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-cache-modal">
+        <div class="app-cache-box">
+            <h3>Clear Application Cache</h3>
+            <p id="app-cache-message">Are you sure you want to clear saved data and cache for this app?</p>
+            <div class="app-cache-actions">
+                <button class="android-btn android-btn-cancel" onclick="Hubertdismisscacheclearnn()">Cancel</button>
+                <button class="android-btn android-btn-danger" id="app-cache-confirm-btn" onclick="Hubertconfirmcacheclearnn()">Clear Data</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="figure-notification-container"></div>
+    <div id="display-over-container"></div>
+
+    <div id="desktop-context-menu" class="os-context-menu" role="menu">
+        <li class="ctx-item" id="ctx-reopen-last" style="display:none;" onclick="Hubertreopenlastclosedappnn()"></li>
+        <li class="ctx-separator" id="ctx-reopen-sep" style="display:none;" role="separator"></li>
+        <li class="ctx-item" onclick="openWallpaperMenu()"><i class="fas fa-desktop"></i> Adjust Wallpaper</li>
+        <li class="ctx-item" onclick="toggleDesktopSize(true)"><i class="fas fa-expand-alt"></i> Expand Icons</li>
+        <li class="ctx-item" onclick="toggleDesktopSize(false)"><i class="fas fa-compress-alt"></i> Standard Icons</li>
+        <li class="ctx-separator" role="separator"></li>
+        <li class="ctx-item" id="ctx-toggle-sidebar" onclick="Huberttogglesidebarvisiblenn()"><i class="fas fa-columns"></i> Hide Sidebar</li>
+        <li class="ctx-separator" role="separator"></li>
+        <li class="ctx-item" onclick="location.reload()"><i class="fas fa-sync-alt"></i> Reload</li>
+    </div>
+
+    <div id="sidebar-context-menu" class="os-context-menu" role="menu">
+        <li class="ctx-item" id="ctx-sidebar-action" onclick="Huberttogglesidebarvisiblenn()"><i class="fas fa-eye-slash"></i> Hide Media &amp; Games</li>
+    </div>
+
+    <div id="app-context-menu" class="os-context-menu" role="menu"></div>
+
+    <div id="dock-ctx-menu" class="os-context-menu" role="menu">
+        <li class="ctx-item" id="ctx-dock-open" style="display:none;"><i class="fas fa-external-link-alt"></i> Open App</li>
+        <li class="ctx-item" id="ctx-dock-min" style="display:none;"><i class="fas fa-minus"></i> Minimize App</li>
+        <li class="ctx-item" id="ctx-dock-close" style="display:none;"><i class="fas fa-times"></i> Close App</li>
+        <li class="ctx-separator" id="ctx-dock-win-sep" style="display:none;" role="separator"></li>
+        <li class="ctx-item" id="ctx-unpin-app"><i class="fas fa-thumbtack"></i> Remove from Dock</li>
+        <li class="ctx-item" id="ctx-pin-dock-app" style="display:none;"><i class="fas fa-thumbtack"></i> Pin to Dock</li>
+        <li class="ctx-item ctx-danger" id="ctx-delete-dock-app"><i class="fas fa-trash"></i> Delete App</li>
+    </div>
+
+    <div id="drawer-ctx-menu" class="os-context-menu" role="menu">
+        <li class="ctx-item" id="ctx-pin-app"><i class="fas fa-thumbtack"></i> Pin to Dock</li>
+        <li class="ctx-item ctx-danger" id="ctx-delete-drawer-app"><i class="fas fa-trash"></i> Delete App</li>
+    </div>
+
+    <div id="widget-context-menu" class="os-context-menu" role="menu">
+        <li class="ctx-item" id="ctx-move-widget"><i class="fas fa-arrows-alt"></i> Move Widget</li>
+        <li class="ctx-separator" role="separator"></li>
+        <li class="ctx-item ctx-danger" id="ctx-delete-widget"><i class="fas fa-trash"></i> Delete Widget</li>
+    </div>
+
+    <div id="drag-proxy">
+        <img id="proxy-img" src="" alt="Proxy Icon">
+    </div>
+
+    <script>
+        (function() {
+            try {
+                var rawCfg = localStorage.getItem('figure_sys_config');
+                var bootConf = rawCfg ? JSON.parse(rawCfg) : {};
+                
+                var orient = bootConf.barOrient || 'bottom';
+                var dw = document.getElementById('dock-wrapper');
+                var dc = document.getElementById('dock-container');
+                var dt = document.getElementById('dock-trigger');
+                
+                if (dw) {
+                    dw.className = 'dock-wrap-' + orient;
+                }
+                if (dc) {
+                    dc.className = 'dock-' + orient;
+                }
+                if (dt) {
+                    dt.className = 'dock-trigger-' + orient;
+                }
+
+                var rawFos = localStorage.getItem('figure_os_step1_v8');
+                var fosConf = rawFos ? JSON.parse(rawFos) : {};
+                var lockScr = document.getElementById('lock-screen');
+                if (lockScr) {
+                    var initMode = fosConf.lockMode || bootConf.lockLayout || 'sddm';
+                    if (initMode === 'centered') initMode = 'sddm';
+                    if (initMode === 'minimalist') initMode = 'minimal';
+                    if (initMode === 'clean') initMode = 'classic';
+                    if (initMode === 'left-column') initMode = 'bento';
+                    lockScr.setAttribute('data-mode', initMode);
+                    lockScr.setAttribute('data-theme', fosConf.theme || bootConf.themeId || 'obsidian');
+                }
+
+                var dayPos = bootConf.dayHeaderPos || 'center';
+                var hud = document.getElementById('hud-top');
+                if (hud && dayPos !== 'center') {
+                    hud.classList.add('pos-' + dayPos);
+                }
+
+                var savedX = bootConf.dayHeaderX !== undefined ? bootConf.dayHeaderX : localStorage.getItem('figure_day_x');
+                var savedY = bootConf.dayHeaderY !== undefined ? bootConf.dayHeaderY : localStorage.getItem('figure_day_y');
+                if (hud && savedX !== null && savedX !== undefined && dayPos !== 'hidden') {
+                    hud.style.left = savedX + '%';
+                    hud.style.transform = 'translateX(-50%)';
+                    hud.style.right = 'auto';
+                }
+                if (hud && savedY !== null && savedY !== undefined && dayPos !== 'hidden') {
+                    hud.style.top = savedY + 'px';
+                }
+
+                var isTaskbar = bootConf.windowsTaskbarMode || false;
+                var dockColor = bootConf.dockColor || localStorage.getItem('figure_dock_color_pref') || '#08090b';
+                var dockAlpha = bootConf.dockAlpha !== undefined ? bootConf.dockAlpha : (localStorage.getItem('figure_dock_alpha_pref') !== null ? parseFloat(localStorage.getItem('figure_dock_alpha_pref')) : 0.6);
+                var dockBg = bootConf.dockBgUrl || localStorage.getItem('figure_dock_bg_pref') || '';
+                
+                function bootHexToRgba(hex, alpha) {
+                    var clean = (hex || '#08090b').replace('#', '');
+                    if (clean.length === 3) clean = clean.split('').map(c => c + c).join('');
+                    var r = parseInt(clean.substring(0, 2), 16) || 10;
+                    var g = parseInt(clean.substring(2, 4), 16) || 12;
+                    var b = parseInt(clean.substring(4, 6), 16) || 16;
+                    return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + (alpha !== undefined ? alpha : 0.6) + ')';
+                }
+
+                var bootCss = '';
+                if (isTaskbar) {
+                    bootCss += '#dock-wrapper { bottom: 0 !important; left: 0 !important; right: 0 !important; top: auto !important; transform: none !important; width: 100vw !important; height: 48px !important; border-radius: 0 !important; margin: 0 !important; padding: 0 !important; } #dock-container { width: 100vw !important; height: 48px !important; border-radius: 0 !important; justify-content: flex-start !important; padding: 0 16px !important; border-left: none !important; border-right: none !important; border-bottom: none !important; border-top: 1px solid rgba(255, 255, 255, 0.08) !important; } #fps-counter-wrapper { bottom: 58px !important; } ';
+                }
+
+                var rgbaBg = bootHexToRgba(dockColor, dockAlpha);
+                if (dockBg) {
+                    bootCss += '#dock-container { background: linear-gradient(rgba(10, 12, 16, ' + (1 - dockAlpha) + '), rgba(10, 12, 16, ' + (1 - dockAlpha) + ')), url("' + dockBg + '") !important; background-size: cover !important; background-position: center !important; } ';
+                } else {
+                    bootCss += '#dock-container { background-color: ' + rgbaBg + ' !important; } ';
+                }
+
+                var bootTag = document.getElementById('figure-boot-styles');
+                if (bootTag) bootTag.textContent = bootCss;
+
+            } catch(e) {}
+        })();
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

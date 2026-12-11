@@ -1,0 +1,1109 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>App Store</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      outline: none;
+    }
+
+    body {
+      background: #000000;
+      color: #f5f5f7;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      padding: 36px 28px 100px 28px;
+      min-height: 100vh;
+      overflow-y: scroll;
+    }
+
+    .store-main {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .store-header {
+      margin-bottom: 24px;
+    }
+
+    .store-header h1 {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+    }
+
+    .category-nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 32px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      width: fit-content;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: #86868b;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-tab:hover {
+      color: #ffffff;
+    }
+
+    .nav-tab.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeInContent 0.3s ease;
+    }
+
+    @keyframes fadeInContent {
+      0% {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      letter-spacing: -0.4px;
+      color: #f5f5f7;
+    }
+
+    .app-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .app-card-blooket, .app-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+      backdrop-filter: blur(40px) saturate(200%);
+      -webkit-backdrop-filter: blur(40px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 26px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      cursor: pointer;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .app-card-blooket:hover, .app-card:hover {
+      transform: translateY(-4px) scale(1.008);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .app-card-blooket:active, .app-card:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    .theme-lemanga {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(250, 204, 21, 0.25);
+    }
+    .theme-lemanga:hover {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-color: rgba(250, 204, 21, 0.5);
+    }
+
+    .theme-wallpaper {
+      background: linear-gradient(135deg, rgba(0, 122, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(0, 122, 255, 0.25);
+    }
+    .theme-wallpaper:hover {
+      background: linear-gradient(135deg, rgba(0, 122, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-color: rgba(0, 122, 255, 0.5);
+    }
+
+    .theme-wallpaper-pro {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .theme-wallpaper-pro:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .theme-blooket {
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(0, 210, 255, 0.22);
+    }
+    .theme-blooket:hover {
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.2) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border-color: rgba(0, 210, 255, 0.45);
+    }
+
+    .theme-tiktok {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(0, 242, 234, 0.03) 100%);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .theme-tiktok:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(254, 44, 85, 0.08) 100%);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .theme-whatsapp {
+      background: linear-gradient(135deg, rgba(37, 211, 102, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(37, 211, 102, 0.22);
+    }
+    .theme-whatsapp:hover {
+      background: linear-gradient(135deg, rgba(37, 211, 102, 0.2) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border-color: rgba(37, 211, 102, 0.45);
+    }
+
+    .theme-messenger {
+      background: linear-gradient(135deg, rgba(0, 132, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(0, 132, 255, 0.22);
+    }
+    .theme-messenger:hover {
+      background: linear-gradient(135deg, rgba(0, 132, 255, 0.2) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border-color: rgba(0, 132, 255, 0.45);
+    }
+
+    .theme-instagram {
+      background: linear-gradient(135deg, rgba(225, 48, 108, 0.12) 0%, rgba(247, 119, 55, 0.05) 100%);
+      border-color: rgba(225, 48, 108, 0.22);
+    }
+    .theme-instagram:hover {
+      background: linear-gradient(135deg, rgba(225, 48, 108, 0.2) 0%, rgba(131, 58, 180, 0.1) 100%);
+      border-color: rgba(225, 48, 108, 0.45);
+    }
+
+    .theme-sound {
+      background: linear-gradient(135deg, rgba(255, 59, 48, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(255, 59, 48, 0.22);
+    }
+    .theme-sound:hover {
+      background: linear-gradient(135deg, rgba(255, 59, 48, 0.2) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border-color: rgba(255, 59, 48, 0.45);
+    }
+
+    .theme-snapchat {
+      background: linear-gradient(135deg, rgba(255, 252, 0, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(255, 252, 0, 0.22);
+    }
+    .theme-snapchat:hover {
+      background: linear-gradient(135deg, rgba(255, 252, 0, 0.2) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border-color: rgba(255, 252, 0, 0.45);
+    }
+
+    .theme-chatgpt {
+      background: linear-gradient(135deg, rgba(16, 163, 127, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(16, 163, 127, 0.22);
+    }
+    .theme-chatgpt:hover {
+      background: linear-gradient(135deg, rgba(16, 163, 127, 0.2) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border-color: rgba(16, 163, 127, 0.45);
+    }
+
+    .theme-gemini {
+      background: linear-gradient(135deg, rgba(66, 133, 244, 0.12) 0%, rgba(142, 36, 170, 0.06) 100%);
+      border-color: rgba(66, 133, 244, 0.22);
+    }
+    .theme-gemini:hover {
+      background: linear-gradient(135deg, rgba(66, 133, 244, 0.2) 0%, rgba(142, 36, 170, 0.12) 100%);
+      border-color: rgba(66, 133, 244, 0.45);
+    }
+
+    .theme-subway {
+      background: linear-gradient(135deg, rgba(255, 140, 0, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(255, 140, 0, 0.22);
+    }
+    .theme-subway:hover {
+      background: linear-gradient(135deg, rgba(255, 140, 0, 0.2) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border-color: rgba(255, 140, 0, 0.45);
+    }
+
+    .theme-geometry {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.14) 0%, rgba(0, 210, 255, 0.06) 100%);
+      border-color: rgba(250, 204, 21, 0.28);
+    }
+    .theme-geometry:hover {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.22) 0%, rgba(0, 210, 255, 0.12) 100%);
+      border-color: rgba(250, 204, 21, 0.5);
+    }
+
+    .theme-minecraft-beta {
+      background: linear-gradient(135deg, rgba(76, 175, 80, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(76, 175, 80, 0.22);
+    }
+    .theme-minecraft-beta:hover {
+      background: linear-gradient(135deg, rgba(76, 175, 80, 0.2) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border-color: rgba(76, 175, 80, 0.45);
+    }
+
+    .theme-fruit-ninja {
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.14) 0%, rgba(239, 68, 68, 0.05) 100%);
+      border-color: rgba(74, 222, 128, 0.25);
+    }
+    .theme-fruit-ninja:hover {
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.22) 0%, rgba(239, 68, 68, 0.1) 100%);
+      border-color: rgba(74, 222, 128, 0.5);
+    }
+
+    .theme-squid-game {
+      background: linear-gradient(135deg, rgba(227, 27, 84, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(227, 27, 84, 0.25);
+    }
+    .theme-squid-game:hover {
+      background: linear-gradient(135deg, rgba(227, 27, 84, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-color: rgba(227, 27, 84, 0.5);
+    }
+
+    .theme-candy-crush {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.14) 0%, rgba(239, 68, 68, 0.05) 100%);
+      border-color: rgba(249, 115, 22, 0.25);
+    }
+    .theme-candy-crush:hover {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.22) 0%, rgba(239, 68, 68, 0.1) 100%);
+      border-color: rgba(249, 115, 22, 0.5);
+    }
+
+    .theme-minecraft {
+      background: linear-gradient(135deg, rgba(85, 170, 0, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(85, 170, 0, 0.22);
+    }
+    .theme-minecraft:hover {
+      background: linear-gradient(135deg, rgba(85, 170, 0, 0.2) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border-color: rgba(85, 170, 0, 0.45);
+    }
+
+    .app-icon-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      object-fit: cover;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .app-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .app-meta strong {
+      font-size: 18px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+    }
+
+    .category-badge {
+      font-size: 12px;
+      font-weight: 500;
+      color: #86868b;
+    }
+
+    .view-btn {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .app-card-blooket:hover .view-btn, .app-card:hover .view-btn {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #000000;
+    }
+
+    .settings-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 24px;
+      font-size: 14px;
+      color: #86868b;
+    }
+
+    .detail-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(35px);
+      -webkit-backdrop-filter: blur(35px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .detail-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .detail-glass-sheet {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+      backdrop-filter: blur(50px) saturate(220%);
+      -webkit-backdrop-filter: blur(50px) saturate(220%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 32px;
+      max-width: 640px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 35px 80px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      position: relative;
+      transform: scale(0.94) translateY(10px);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .detail-overlay.active .detail-glass-sheet {
+      transform: scale(1) translateY(0);
+    }
+
+    .detail-banner {
+      height: 220px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .detail-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(10, 10, 14, 0.95) 100%);
+    }
+
+    .back-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: rgba(0, 0, 0, 0.75);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .detail-body {
+      padding: 30px;
+      position: relative;
+      margin-top: -60px;
+      z-index: 2;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: flex-end;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .detail-icon {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      object-fit: cover;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .detail-titles {
+      flex: 1;
+    }
+
+    .detail-titles h2 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .detail-titles p {
+      font-size: 14px;
+      color: #86868b;
+      margin-top: 2px;
+    }
+
+    .install-action-btn {
+      background: #ffffff;
+      color: #000000;
+      border: none;
+      padding: 11px 32px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .install-action-btn:hover {
+      background: #e5e5ea;
+      transform: scale(1.03);
+    }
+
+    .install-action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .detail-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 22px 0;
+    }
+
+    .detail-description {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #d2d2d7;
+      margin-bottom: 26px;
+    }
+
+    .detail-info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .info-item label {
+      font-size: 11px;
+      color: #86868b;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 600;
+    }
+
+    .info-item span {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="store-main">
+    <header class="store-header">
+      <h1>App Store</h1>
+    </header>
+
+    <nav class="category-nav">
+      <button class="nav-tab active" onclick="switchTab('apps', this)">Apps</button>
+      <button class="nav-tab" onclick="switchTab('games', this)">Games</button>
+      <button class="nav-tab" onclick="switchTab('launchers', this)">Launchers</button>
+      <button class="nav-tab" onclick="switchTab('settings', this)">Settings</button>
+    </nav>
+
+    <main>
+      <div class="tab-content active" id="tab-apps">
+        <div class="section-title">Featured Tools & Apps</div>
+        
+        <div class="app-list">
+          <div class="app-card theme-lemanga" onclick="openAppDetails('lemanga')">
+            <img src="Videos/LogoMain.png" alt="Lemanga" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Lemanga</strong>
+              <span class="category-badge">Comics & Manga</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('lemanga');">View</button>
+          </div>
+
+          <div class="app-card theme-wallpaper" onclick="openAppDetails('wallpaper_engine')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRgrhSr4hW-2G7se3y5BXEmCbYxUL_6ztW_N2YVo73efA&s=10" alt="Wallpaper Engine" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Wallpaper Engine</strong>
+              <span class="category-badge">Personalization</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('wallpaper_engine');">View</button>
+          </div>
+
+          <div class="app-card theme-wallpaper-pro" onclick="openAppDetails('wallpaper_pro')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9oK04zTtoi3GugAE_O5_VE-dsqL6sPA_bEoTqrieeGw&s=10" alt="Wallpaper PRO" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Wallpaper PRO</strong>
+              <span class="category-badge">Personalization</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('wallpaper_pro');">View</button>
+          </div>
+
+          <div class="app-card theme-blooket" onclick="openAppDetails('blooket_hacks')">
+            <img src="https://static.wikia.nocookie.net/08be7f80-3b57-4de9-ad54-489228080b1d/scale-to-width/755" alt="Blooket Hacks" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Blooket Hacks</strong>
+              <span class="category-badge">Web Utility</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('blooket_hacks');">View</button>
+          </div>
+
+          <div class="app-card theme-tiktok" onclick="openAppDetails('tiktok')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQg-JWMAX1apzfQmivmnEyvCijkgY0i-fbkVQPn8nDwrg&s=10" alt="TikTok" class="app-icon-img">
+            <div class="app-meta">
+              <strong>TikTok</strong>
+              <span class="category-badge">Social</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('tiktok');">View</button>
+          </div>
+
+          <div class="app-card theme-whatsapp" onclick="openAppDetails('whatsapp')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTS2ox5zNKfPyvwx8s3_Sy7lCBhJiBdQY-2w1WRyfyTJg&s=10" alt="WhatsApp" class="app-icon-img">
+            <div class="app-meta">
+              <strong>WhatsApp</strong>
+              <span class="category-badge">Messaging</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('whatsapp');">View</button>
+          </div>
+
+          <div class="app-card theme-messenger" onclick="openAppDetails('messenger')">
+            <img src="https://cdn.freebiesupply.com/logos/large/2x/facebook-messenger-white-logo-png-transparent.png" alt="Messenger" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Messenger</strong>
+              <span class="category-badge">Messaging</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('messenger');">View</button>
+          </div>
+
+          <div class="app-card theme-instagram" onclick="openAppDetails('instagram')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6sEZ6sPHMJwV8mAVPbKbKDB-JMMnHM7L8zJ-eOKJP5w&s=10" alt="Instagram" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Instagram</strong>
+              <span class="category-badge">Social</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('instagram');">View</button>
+          </div>
+
+          <div class="app-card theme-sound" onclick="openAppDetails('sound_effects')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYGDd8lF--hYonvAXj8Tm1jyotkmZ412iqqYS_6PQSdA&s=10" alt="Sound Effects" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Sound Effects</strong>
+              <span class="category-badge">Audio</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('sound_effects');">View</button>
+          </div>
+
+          <div class="app-card theme-snapchat" onclick="openAppDetails('snapchat')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqj7fLr9BG69eHCW3gWoshS2PvJZBHA0mhyC4NrJ_SLg&s=10" alt="Snapchat" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Snapchat</strong>
+              <span class="category-badge">Social</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('snapchat');">View</button>
+          </div>
+
+          <div class="app-card theme-chatgpt" onclick="openAppDetails('chatgpt')">
+            <img src="https://images.seeklogo.com/logo-png/46/1/chatgpt-logo-png_seeklogo-465219.png" alt="ChatGPT" class="app-icon-img">
+            <div class="app-meta">
+              <strong>ChatGPT</strong>
+              <span class="category-badge">AI Assistant</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('chatgpt');">View</button>
+          </div>
+
+          <div class="app-card theme-gemini" onclick="openAppDetails('gemini')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRH4uaKzDwVVKPHvRcLmkxGtEPm90JqVxNlyJNqk2VDCQ&s" alt="Gemini" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Gemini</strong>
+              <span class="category-badge">AI Assistant</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('gemini');">View</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-games">
+        <div class="section-title">Games</div>
+        <div class="app-list">
+          <div class="app-card theme-subway" onclick="openAppDetails('subway_surfers')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ24qEMEhHAO5EfDc3bUPK2xzgc_6-o8bXuUKbaayi3eQ&s" alt="Subway Surfers" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Subway Surfers</strong>
+              <span class="category-badge">Arcade</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('subway_surfers');">View</button>
+          </div>
+
+          <div class="app-card theme-geometry" onclick="openAppDetails('geometry_dash')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRneyFrLZuHyrgcuEeChFaZQSululOerwSqfBaE_X_4Cw&s" alt="Geometry Dash" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Geometry Dash</strong>
+              <span class="category-badge">Arcade</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('geometry_dash');">View</button>
+          </div>
+
+          <div class="app-card theme-minecraft-beta" onclick="openAppDetails('minecraft_beta')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTe4Bcw2hW1U6AcRf24qeDVmFoJS0gXunbhEZk1TVgXLkAQu4VWRUddjsc&s=10" alt="Minecraft 26.1.2 (BETA)" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Minecraft 26.1.2 (BETA)</strong>
+              <span class="category-badge">Sandbox</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('minecraft_beta');">View</button>
+          </div>
+
+          <div class="app-card theme-fruit-ninja" onclick="openAppDetails('fruit_ninja')">
+            <img src="https://cdn.prod.website-files.com/5fa23905123118739c5e21e2/64dd8b9d1a903a3f764b814b_FNCThumbnail.png" alt="Fruit Ninja" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Fruit Ninja</strong>
+              <span class="category-badge">Arcade</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('fruit_ninja');">View</button>
+          </div>
+
+          <div class="app-card theme-squid-game" onclick="openAppDetails('squid_game')">
+            <img src="https://pub-c77eb84ebd5c408aa81bb7f3302cac57.r2.dev/attached_assets/game_icons/Squid%20Game.webp" alt="Squid Game" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Squid Game</strong>
+              <span class="category-badge">Survival</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('squid_game');">View</button>
+          </div>
+
+          <div class="app-card theme-candy-crush" onclick="openAppDetails('candy_crush')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSy_o_g63Rv-5F355OC7xSfWMZndENMBppt3Yq4ZRvSRw&s=10" alt="Candy Crush" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Candy Crush</strong>
+              <span class="category-badge">Puzzle</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('candy_crush');">View</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-launchers">
+        <div class="section-title">Launchers</div>
+        <div class="app-list">
+          <div class="app-card theme-minecraft" onclick="openAppDetails('minecraft_launcher')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIkG4_aZeyftJWUvMXf6bp8tjUbx4ojvcH7PZGqt_n2g&s=10" alt="Minecraft Launcher" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Minecraft Launcher</strong>
+              <span class="category-badge">Launcher</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('minecraft_launcher');">View</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-settings">
+        <div class="section-title">Settings</div>
+        <div class="settings-box">App Store Settings (Beta).</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="detail-overlay" id="detailModal">
+    <div class="detail-glass-sheet">
+      <button class="back-btn" onclick="closeAppDetails()">Back</button>
+      
+      <div class="detail-banner" id="modalBanner" style="background-image: url('https://myedtechclassroom.files.wordpress.com/2021/03/blooket.png');"></div>
+      
+      <div class="detail-body">
+        <div class="detail-header">
+          <img src="https://static.wikia.nocookie.net/08be7f80-3b57-4de9-ad54-489228080b1d/scale-to-width/755" alt="App Icon" id="modalIcon" class="detail-icon">
+          <div class="detail-titles">
+            <h2 id="modalTitle">Blooket Hacks</h2>
+            <p id="modalCategory">Web Utility</p>
+          </div>
+          <button class="install-action-btn" id="installBtn" onclick="handleInstallClick('blooket_hacks', 'Blooket Hacks', 'https://blooketbot.schoolcheats.net/', 'https://static.wikia.nocookie.net/08be7f80-3b57-4de9-ad54-489228080b1d/scale-to-width/755')">Get</button>
+        </div>
+
+        <div class="detail-divider"></div>
+
+        <p class="detail-description" id="modalDesc">
+          A collection of web tools and utilities for Blooket. Access game modes, practice cheats, and quick utilities right inside Figure OS.
+        </p>
+
+        <div class="detail-info-grid">
+          <div class="info-item">
+            <label>Developer</label>
+            <span id="modalDev">Community</span>
+          </div>
+          <div class="info-item">
+            <label>Category</label>
+            <span id="modalCatMeta">Utilities</span>
+          </div>
+          <div class="info-item">
+            <label>Version</label>
+            <span id="modalVer">1.0.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let app_data_store = {
+      lemanga: {
+        id: 'lemanga',
+        title: 'Lemanga',
+        category: 'Comics & Manga',
+        icon: 'Videos/LogoMain.png',
+        banner: 'Videos/LogoMain.png',
+        url: 'https://lemanga.worldcupeverybodyjump.workers.dev',
+        desc: 'Read thousands of manga and comics online for free with clean page viewing and instant chapter search.',
+        dev: 'Figure Softwares',
+        ver: '1.0.0'
+      },
+      wallpaper_engine: {
+        id: 'wallpaper_engine',
+        title: 'Wallpaper Engine',
+        category: 'Personalization',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRgrhSr4hW-2G7se3y5BXEmCbYxUL_6ztW_N2YVo73efA&s=10',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRgrhSr4hW-2G7se3y5BXEmCbYxUL_6ztW_N2YVo73efA&s=10',
+        url: 'script/Apps/Wallpaper/index.html',
+        desc: 'Browse, preview, and apply thousands of 4K and HD live wallpapers directly to your desktop background.',
+        dev: 'Figure OS',
+        ver: '1.0.0'
+      },
+      wallpaper_pro: {
+        id: 'wallpaper_pro',
+        title: 'Wallpaper PRO',
+        category: 'Personalization',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9oK04zTtoi3GugAE_O5_VE-dsqL6sPA_bEoTqrieeGw&s=10',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9oK04zTtoi3GugAE_O5_VE-dsqL6sPA_bEoTqrieeGw&s=10',
+        url: 'script/Apps/Wallpaper-PRO/index.html',
+        desc: 'Set custom live wallpapers, dynamic desktop backgrounds, and personal screen setups.',
+        dev: 'Figure OS',
+        ver: '1.0.0'
+      },
+      blooket_hacks: {
+        id: 'blooket_hacks',
+        title: 'Blooket Hacks',
+        category: 'Web Utility',
+        icon: 'https://static.wikia.nocookie.net/08be7f80-3b57-4de9-ad54-489228080b1d/scale-to-width/755',
+        banner: 'https://myedtechclassroom.files.wordpress.com/2021/03/blooket.png',
+        url: 'https://blooketbot.schoolcheats.net/',
+        desc: 'A collection of web tools and utilities for Blooket. Access game modes, practice cheats, and quick utilities right inside Figure OS.',
+        dev: 'Community',
+        ver: '1.0.0'
+      },
+      tiktok: {
+        id: 'tiktok',
+        title: 'TikTok',
+        category: 'Social',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQg-JWMAX1apzfQmivmnEyvCijkgY0i-fbkVQPn8nDwrg&s=10',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQg-JWMAX1apzfQmivmnEyvCijkgY0i-fbkVQPn8nDwrg&s=10',
+        url: 'https://www.tiktok.com/',
+        desc: 'Watch short videos, explore trending content, and connect with creators around the world.',
+        dev: 'ByteDance',
+        ver: '3.2.0'
+      },
+      whatsapp: {
+        id: 'whatsapp',
+        title: 'WhatsApp',
+        category: 'Messaging',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTS2ox5zNKfPyvwx8s3_Sy7lCBhJiBdQY-2w1WRyfyTJg&s=10',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTS2ox5zNKfPyvwx8s3_Sy7lCBhJiBdQY-2w1WRyfyTJg&s=10',
+        url: 'https://web.whatsapp.com/',
+        desc: 'Simple, secure, and reliable messaging and calling, available on your browser.',
+        dev: 'Meta',
+        ver: '2.24.1'
+      },
+      messenger: {
+        id: 'messenger',
+        title: 'Messenger',
+        category: 'Messaging',
+        icon: 'https://cdn.freebiesupply.com/logos/large/2x/facebook-messenger-white-logo-png-transparent.png',
+        banner: 'https://cdn.freebiesupply.com/logos/large/2x/facebook-messenger-white-logo-png-transparent.png',
+        url: 'https://www.messenger.com/?locale=en_US',
+        desc: 'Connect with your friends and family, send messages, make audio and video calls.',
+        dev: 'Meta',
+        ver: '4.1.0'
+      },
+      instagram: {
+        id: 'instagram',
+        title: 'Instagram',
+        category: 'Social',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6sEZ6sPHMJwV8mAVPbKbKDB-JMMnHM7L8zJ-eOKJP5w&s=10',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6sEZ6sPHMJwV8mAVPbKbKDB-JMMnHM7L8zJ-eOKJP5w&s=10',
+        url: 'https://www.instagram.com/',
+        desc: 'Share photos and videos, chat with friends, and see updates from people and accounts you love.',
+        dev: 'Meta',
+        ver: '5.0.0'
+      },
+      sound_effects: {
+        id: 'sound_effects',
+        title: 'Sound Effects',
+        category: 'Audio',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYGDd8lF--hYonvAXj8Tm1jyotkmZ412iqqYS_6PQSdA&s=10',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYGDd8lF--hYonvAXj8Tm1jyotkmZ412iqqYS_6PQSdA&s=10',
+        url: 'https://www.myinstants.com/en/categories/sound%20effects/us/',
+        desc: 'Browse and play thousands of instant sound effects and sound buttons.',
+        dev: 'MyInstants',
+        ver: '1.2.0'
+      },
+      snapchat: {
+        id: 'snapchat',
+        title: 'Snapchat',
+        category: 'Social',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqj7fLr9BG69eHCW3gWoshS2PvJZBHA0mhyC4NrJ_SLg&s=10',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqj7fLr9BG69eHCW3gWoshS2PvJZBHA0mhyC4NrJ_SLg&s=10',
+        url: 'https://www.snapchat.com/',
+        desc: 'Share the moment with friends and family, use fun filters, and chat live.',
+        dev: 'Snap Inc.',
+        ver: '2.15.0'
+      },
+      chatgpt: {
+        id: 'chatgpt',
+        title: 'ChatGPT',
+        category: 'AI Assistant',
+        icon: 'https://images.seeklogo.com/logo-png/46/1/chatgpt-logo-png_seeklogo-465219.png',
+        banner: 'https://images.seeklogo.com/logo-png/46/1/chatgpt-logo-png_seeklogo-465219.png',
+        url: 'https://chatgpt.com/',
+        desc: 'Ask questions, get answers, brainstorm creative ideas, and chat with AI in real time.',
+        dev: 'OpenAI',
+        ver: '1.0.0'
+      },
+      gemini: {
+        id: 'gemini',
+        title: 'Gemini',
+        category: 'AI Assistant',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRH4uaKzDwVVKPHvRcLmkxGtEPm90JqVxNlyJNqk2VDCQ&s',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRH4uaKzDwVVKPHvRcLmkxGtEPm90JqVxNlyJNqk2VDCQ&s',
+        url: 'https://gemini.google.com/',
+        desc: 'Multimodal AI assistant by Google designed to help you write, plan, learn, and create.',
+        dev: 'Google',
+        ver: '1.0.0'
+      },
+      subway_surfers: {
+        id: 'subway_surfers',
+        title: 'Subway Surfers',
+        category: 'Arcade',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ24qEMEhHAO5EfDc3bUPK2xzgc_6-o8bXuUKbaayi3eQ&s',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ24qEMEhHAO5EfDc3bUPK2xzgc_6-o8bXuUKbaayi3eQ&s',
+        url: 'https://ashuni.lol',
+        desc: 'Dash as fast as you can through the subway tracks, dodge trains, and escape from the inspector.',
+        dev: 'SYBO Games',
+        ver: '1.12.0'
+      },
+      geometry_dash: {
+        id: 'geometry_dash',
+        title: 'Geometry Dash',
+        category: 'Arcade',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRneyFrLZuHyrgcuEeChFaZQSululOerwSqfBaE_X_4Cw&s',
+        banner: 'https://i.pinimg.com/736x/50/96/37/5096376cfc67abdb377aa1e6df170d78.jpg',
+        url: 'https://web-dashers.github.io',
+        desc: 'Jump and fly your way through danger in this rhythm-based action platformer.',
+        dev: 'RobTop Games',
+        ver: '2.2.0'
+      },
+      minecraft_beta: {
+        id: 'minecraft_beta',
+        title: 'Minecraft 26.1.2 (BETA)',
+        category: 'Sandbox',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTe4Bcw2hW1U6AcRf24qeDVmFoJS0gXunbhEZk1TVgXLkAQu4VWRUddjsc&s=10',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTe4Bcw2hW1U6AcRf24qeDVmFoJS0gXunbhEZk1TVgXLkAQu4VWRUddjsc&s=10',
+        url: 'https://eaglercraft-26-2-client.u2471966200.workers.dev',
+        desc: 'Explore blocks, build creations, and survive in this beta release directly in your browser.',
+        dev: 'Mojang',
+        ver: '26.1.2'
+      },
+      fruit_ninja: {
+        id: 'fruit_ninja',
+        title: 'Fruit Ninja',
+        category: 'Arcade',
+        icon: 'https://cdn.prod.website-files.com/5fa23905123118739c5e21e2/64dd8b9d1a903a3f764b814b_FNCThumbnail.png',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUgYZWnfRbXja_3XPO0aH-R9VaaQoYaT-bfOiOQkXa4g2Jc5SMqG0rTEg4&s=10',
+        url: 'https://mountain658.github.io/g/fruitninja/fruitninja.html',
+        desc: 'Slice flying fruits across your screen with quick swipes while keeping away from explosive bombs.',
+        dev: 'Halfbrick Studios',
+        ver: '1.0.0'
+      },
+      squid_game: {
+        id: 'squid_game',
+        title: 'Squid Game',
+        category: 'Survival',
+        icon: 'https://pub-c77eb84ebd5c408aa81bb7f3302cac57.r2.dev/attached_assets/game_icons/Squid%20Game.webp',
+        banner: 'https://pub-c77eb84ebd5c408aa81bb7f3302cac57.r2.dev/attached_assets/game_icons/Squid%20Game.webp',
+        url: 'https://archive777.com/Game-Files/Squid%20Game%20Final%20Version/',
+        desc: 'Run during green lights and freeze during red lights to make it to the finish line alive.',
+        dev: 'Community',
+        ver: '1.0.0'
+      },
+      candy_crush: {
+        id: 'candy_crush',
+        title: 'Candy Crush',
+        category: 'Puzzle',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSy_o_g63Rv-5F355OC7xSfWMZndENMBppt3Yq4ZRvSRw&s=10',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOYXUg8cODUfLbuggUjOND_Wlg_Qtj3hB4txSy2sIOSw&s=10',
+        url: 'https://q10games.com/Candy_Crush/candy-crush/index.html',
+        desc: 'Switch and match sweet candies in rows of three or more to clear board goals.',
+        dev: 'King',
+        ver: '1.0.0'
+      },
+      minecraft_launcher: {
+        id: 'minecraft_launcher',
+        title: 'Minecraft Launcher',
+        category: 'Launcher',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIkG4_aZeyftJWUvMXf6bp8tjUbx4ojvcH7PZGqt_n2g&s=10',
+        banner: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIkG4_aZeyftJWUvMXf6bp8tjUbx4ojvcH7PZGqt_n2g&s=10',
+        url: 'https://redflamz.github.io/Eaglercraft-Launcher/',
+        desc: 'Play Minecraft right inside your web browser. Includes custom client launcher options and multiplayer server support.',
+        dev: 'RedFlamz',
+        ver: '1.8.8'
+      }
+    };
+
+    let curent_selected_appid = null;
+
+    function switchTab(tab_name, element_ref) {
+      let all_tabs = document.querySelectorAll('.nav-tab');
+      for (let i = 0; i < all_tabs.length; i++) {
+        all_tabs[i].classList.remove('active');
+      }
+
+      let all_contents = document.querySelectorAll('.tab-content');
+      for (let j = 0; j < all_contents.length; j++) {
+        all_contents[j].classList.remove('active');
+      }
+
+      element_ref.classList.add('active');
+
+      let target_content = document.getElementById('tab-' + tab_name);
+      if (target_content) {
+        target_content.classList.add('active');
+      }
+    }
+
+    function fill_modal_dataa(app_item) {
+      if (!app_item) return;
+
+      document.getElementById('modalBanner').style.backgroundImage = "url('" + app_item.banner + "')";
+      document.getElementById('modalIcon').src = app_item.icon;
+      document.getElementById('modalTitle').innerText = app_item.title;
+      document.getElementById('modalCategory').innerText = app_item.category;
+      document.getElementById('modalDesc').innerText = app_item.desc;
+      document.getElementById('modalDev').innerText = app_item.dev;
+      document.getElementById('modalCatMeta').innerText = app_item.category;
+      document.getElementById('modalVer').innerText = app_item.ver;
+
+      let btn_ref = document.getElementById('installBtn');
+      if (btn_ref) {
+        btn_ref.innerText = 'Get';
+        btn_ref.style.opacity = '1';
+        btn_ref.onclick = function() {
+          handleInstallClick(app_item.id, app_item.title, app_item.url, app_item.icon);
+        };
+      }
+    }
+
+    function openAppDetails(app_key) {
+      if (!app_key) {
+        app_key = 'lemanga';
+      }
+
+      let app_item = app_data_store[app_key];
+      if (app_item) {
+        fill_modal_dataa(app_item);
+      }
+
+      let detail_targett = document.getElementById('detailModal');
+      if (detail_targett) {
+        detail_targett.classList.add('active');
+      }
+    }
+
+    function closeAppDetails() {
+      let detail_targett = document.getElementById('detailModal');
+      if (detail_targett) {
+        detail_targett.classList.remove('active');
+      }
+    }
+
+    function handleInstallClick(id, title, path, icon) {
+      let btn_ref = document.getElementById('installBtn');
+      if (btn_ref) {
+        btn_ref.innerText = 'Installing...';
+        btn_ref.style.opacity = '0.7';
+      }
+
+      Hubertsendinstallreqq(id, title, path, icon);
+
+      setTimeout(function() {
+        if (btn_ref) {
+          btn_ref.innerText = 'Installed';
+          btn_ref.style.opacity = '1';
+        }
+      }, 1800);
+    }
+
+    function Hubertsendinstallreqq(id, title, path, icon) {
+      window.parent.postMessage({
+        type: 'INSTALL_APP',
+        appData: {
+          id: id,
+          title: title,
+          path: path,
+          icon: icon,
+          pinned: false,
+          FULlscreen: true,
+          perms: ['css', 'js', 'wallpaper']
+        }
+      }, '*');
+    }
+  </script>
+</body>
+</html>

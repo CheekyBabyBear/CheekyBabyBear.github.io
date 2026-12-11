@@ -1,0 +1,2668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --theme-primary: #ffffff;
+            --theme-secondary: #9aa0ae;
+            --theme-accent-tint: rgba(255, 255, 255, 0.14);
+            --theme-accent-border: rgba(255, 255, 255, 0.24);
+            --theme-accent-glow: rgba(255, 255, 255, 0.12);
+            --theme-contrast: #0b0c10;
+            --glass-bg: rgba(12, 13, 18, 0.56);
+            --rail-bg: rgba(8, 9, 13, 0.36);
+            --card-bg: rgba(255, 255, 255, 0.036);
+            --card-hover: rgba(255, 255, 255, 0.058);
+            --card-border: rgba(255, 255, 255, 0.072);
+            --card-border-hover: rgba(255, 255, 255, 0.13);
+            --well: rgba(0, 0, 0, 0.28);
+            --text-primary: #f4f5f8;
+            --text-secondary: #9aa0ae;
+            --text-muted: #666b78;
+            --danger: #ec6d74;
+            --danger-bg: rgba(236, 109, 116, 0.14);
+            --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        [data-theme="obsidian"] {
+            --theme-primary: #ffffff;
+            --theme-secondary: #9aa0ae;
+            --theme-accent-tint: rgba(255, 255, 255, 0.13);
+            --theme-accent-border: rgba(255, 255, 255, 0.26);
+            --theme-accent-glow: rgba(255, 255, 255, 0.12);
+            --theme-contrast: #090a0d;
+        }
+
+        [data-theme="gold"] {
+            --theme-primary: #f7efe4;
+            --theme-secondary: #dfb065;
+            --theme-accent-tint: rgba(223, 176, 101, 0.16);
+            --theme-accent-border: rgba(223, 176, 101, 0.36);
+            --theme-accent-glow: rgba(223, 176, 101, 0.18);
+            --theme-contrast: #140f08;
+        }
+
+        [data-theme="moss"] {
+            --theme-primary: #eaf4ec;
+            --theme-secondary: #7cb98f;
+            --theme-accent-tint: rgba(124, 185, 143, 0.16);
+            --theme-accent-border: rgba(124, 185, 143, 0.36);
+            --theme-accent-glow: rgba(124, 185, 143, 0.18);
+            --theme-contrast: #08120b;
+        }
+
+        [data-theme="crimson"] {
+            --theme-primary: #faecee;
+            --theme-secondary: #d4626b;
+            --theme-accent-tint: rgba(212, 98, 107, 0.18);
+            --theme-accent-border: rgba(212, 98, 107, 0.38);
+            --theme-accent-glow: rgba(212, 98, 107, 0.2);
+            --theme-contrast: #16080a;
+        }
+
+        [data-theme="sandstone"] {
+            --theme-primary: #f7f0e9;
+            --theme-secondary: #d68562;
+            --theme-accent-tint: rgba(214, 133, 98, 0.17);
+            --theme-accent-border: rgba(214, 133, 98, 0.38);
+            --theme-accent-glow: rgba(214, 133, 98, 0.18);
+            --theme-contrast: #160d09;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        input, textarea {
+            user-select: text;
+            font-family: inherit;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #standalone-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: #06070a;
+        }
+
+        html.is-standalone #standalone-bg {
+            display: block;
+        }
+
+        .app-shell {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(28px) saturate(145%);
+            -webkit-backdrop-filter: blur(28px) saturate(145%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+            overflow: hidden;
+        }
+
+        .app-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 14% 8%, rgba(255, 255, 255, 0.055), transparent 46%),
+                        linear-gradient(155deg, rgba(255, 255, 255, 0.03) 0%, transparent 45%);
+        }
+
+        .svg-ico {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            overflow: visible;
+        }
+
+        .svg-ico.sm { width: 15px; height: 15px; }
+        .svg-ico.xs { width: 13px; height: 13px; }
+
+        .icon-rail {
+            position: relative;
+            z-index: 3;
+            width: 82px;
+            height: 100%;
+            background: var(--rail-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 15px 8px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .rail-avatar-btn {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--theme-primary);
+            font-size: 14px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            transition: transform 0.34s var(--ease-expo), border-color 0.25s ease, box-shadow 0.3s ease;
+        }
+
+        .rail-avatar-btn:hover {
+            transform: scale(1.08);
+            border-color: var(--theme-accent-border);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 16px var(--theme-accent-glow);
+        }
+
+        .rail-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+        .rail-nav {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            scrollbar-width: none;
+        }
+
+        .rail-nav::-webkit-scrollbar { display: none; }
+
+        #rail-indicator {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 64px;
+            height: 54px;
+            border-radius: 15px;
+            background: var(--theme-accent-tint);
+            border: 1px solid var(--theme-accent-border);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            pointer-events: none;
+            z-index: 0;
+            transform: translate3d(-50%, 0, 0);
+            transition: transform 0.42s var(--ease-glide), height 0.35s var(--ease-glide), background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        #rail-indicator::after {
+            content: "";
+            position: absolute;
+            left: -9px;
+            top: 50%;
+            width: 3px;
+            height: 18px;
+            border-radius: 99px;
+            background: var(--theme-secondary);
+            transform: translateY(-50%);
+            box-shadow: 0 0 10px var(--theme-accent-glow);
+            transition: background-color 0.35s ease;
+        }
+
+        .rail-btn {
+            position: relative;
+            z-index: 1;
+            width: 64px;
+            padding: 9px 4px 8px;
+            border-radius: 15px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: color 0.26s ease, transform 0.25s var(--ease-expo);
+        }
+
+        .rail-btn span { font-size: 10px; font-weight: 600; letter-spacing: 0.01em; line-height: 1; }
+        .rail-btn:hover { color: var(--text-primary); }
+        .rail-btn.active { color: var(--theme-primary); }
+        .rail-btn.active span { font-weight: 700; }
+
+        .ico-home-door { transition: transform 0.32s var(--ease-expo); transform-origin: center bottom; }
+        .rail-btn:hover .ico-home-door, .rail-btn.active .ico-home-door { transform: scaleY(1.18); }
+
+        .ico-look-layer1 { transition: transform 0.4s var(--ease-expo); transform-origin: center; }
+        .ico-look-layer2 { transition: transform 0.4s var(--ease-expo); transform-origin: center; }
+        .rail-btn:hover .ico-look-layer1, .rail-btn.active .ico-look-layer1 { transform: translateY(-1.5px) rotate(-6deg); }
+        .rail-btn:hover .ico-look-layer2, .rail-btn.active .ico-look-layer2 { transform: translateY(1.5px) rotate(6deg); }
+
+        .ico-dock-p1, .ico-dock-p2, .ico-dock-p3 { transition: transform 0.35s var(--ease-spring); }
+        .rail-btn:hover .ico-dock-p1, .rail-btn.active .ico-dock-p1 { transform: translateY(-2.5px); transition-delay: 0ms; }
+        .rail-btn:hover .ico-dock-p2, .rail-btn.active .ico-dock-p2 { transform: translateY(-3.2px); transition-delay: 45ms; }
+        .rail-btn:hover .ico-dock-p3, .rail-btn.active .ico-dock-p3 { transform: translateY(-2.5px); transition-delay: 90ms; }
+
+        .ico-wall-sun { transition: transform 0.4s var(--ease-expo); }
+        .rail-btn:hover .ico-wall-sun, .rail-btn.active .ico-wall-sun { transform: translate(1px, -1.5px) scale(1.1); }
+
+        .ico-sys-k1, .ico-sys-k2 { transition: transform 0.38s var(--ease-expo); }
+        .rail-btn:hover .ico-sys-k1, .rail-btn.active .ico-sys-k1 { transform: translateX(4px); }
+        .rail-btn:hover .ico-sys-k2, .rail-btn.active .ico-sys-k2 { transform: translateX(-4px); }
+
+        .ico-bell-body { transform-origin: 12px 4px; transition: transform 0.4s var(--ease-expo); }
+        .rail-btn:hover .ico-bell-body, .rail-btn.active .ico-bell-body { animation: bellRing 0.55s var(--ease-expo); }
+        @keyframes bellRing {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-12deg); }
+            55% { transform: rotate(10deg); }
+            80% { transform: rotate(-4deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .ico-shield-core { transition: transform 0.35s var(--ease-expo), opacity 0.35s ease; transform-origin: center; }
+        .rail-btn:hover .ico-shield-core, .rail-btn.active .ico-shield-core { transform: scale(1.15); }
+
+        .ico-app-q { transition: transform 0.36s var(--ease-spring); transform-origin: center; }
+        .rail-btn:hover .ico-app-q1, .rail-btn.active .ico-app-q1 { transform: translate(-1px, -1px); }
+        .rail-btn:hover .ico-app-q2, .rail-btn.active .ico-app-q2 { transform: translate(1px, -1px) rotate(12deg); }
+        .rail-btn:hover .ico-app-q3, .rail-btn.active .ico-app-q3 { transform: translate(-1px, 1px); }
+        .rail-btn:hover .ico-app-q4, .rail-btn.active .ico-app-q4 { transform: translate(1px, 1px); }
+
+        .main-stage {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stage-topbar {
+            height: 62px;
+            padding: 14px 28px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .stage-title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            transition: opacity 0.22s ease, transform 0.3s var(--ease-expo);
+        }
+
+        .stage-title.swapping { opacity: 0; transform: translateY(-4px); }
+
+        .search-pill {
+            position: relative;
+            width: 210px;
+            height: 36px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.075);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 12px;
+            transition: width 0.36s var(--ease-expo), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .search-pill:focus-within {
+            width: 262px;
+            background: rgba(0, 0, 0, 0.42);
+            border-color: var(--theme-accent-border);
+            box-shadow: 0 0 20px var(--theme-accent-glow);
+        }
+
+        .search-pill svg { color: var(--text-muted); transition: color 0.2s ease; }
+        .search-pill:focus-within svg { color: var(--theme-primary); }
+
+        .search-pill input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+
+        .search-pill input::placeholder { color: var(--text-muted); }
+
+        .search-clear {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .search-clear:hover { background: rgba(255, 255, 255, 0.22); transform: scale(1.08); }
+        .search-clear.visible { display: flex; }
+
+        .stage-scroll {
+            position: relative;
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 12px 28px 34px;
+            scroll-behavior: smooth;
+        }
+
+        .stage-scroll::-webkit-scrollbar { width: 5px; }
+        .stage-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+
+        .tab-view {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            max-width: 840px;
+            margin: 0 auto;
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+            top: 12px;
+            left: 28px;
+            right: 28px;
+            transform: translateY(14px);
+            filter: blur(4px);
+            transition: opacity 0.28s var(--ease-expo), transform 0.36s var(--ease-expo), filter 0.28s ease;
+        }
+
+        .tab-view.exiting-up { transform: translateY(-14px); opacity: 0; filter: blur(4px); }
+        .tab-view.exiting-down { transform: translateY(14px); opacity: 0; filter: blur(4px); }
+
+        .tab-view.active {
+            position: relative;
+            top: auto;
+            left: auto;
+            right: auto;
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+            filter: blur(0px);
+        }
+
+        .tab-view.hidden-tab { display: none; }
+
+        .bento-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+        .bento-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 17px 19px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: background 0.24s ease, border-color 0.24s ease, transform 0.3s var(--ease-expo), box-shadow 0.3s ease;
+        }
+
+        .bento-card:hover { background: var(--card-hover); border-color: var(--card-border-hover); }
+
+        .bento-card.compact-row {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 18px;
+            border-radius: 18px;
+        }
+
+        .bento-card.search-pulse { animation: pulseGlow 1.15s var(--ease-expo); }
+
+        @keyframes pulseGlow {
+            0% { border-color: var(--theme-primary); box-shadow: 0 0 0 2px var(--theme-accent-glow), 0 16px 36px rgba(0, 0, 0, 0.45); }
+            100% { border-color: var(--card-border); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+        }
+
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+        .card-label {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .card-label svg { color: var(--theme-secondary); transition: transform 0.35s var(--ease-expo), color 0.3s ease; }
+        .bento-card:hover .card-label svg { transform: scale(1.08); color: var(--theme-primary); }
+
+        .profile-hero { display: flex; align-items: center; gap: 15px; }
+
+        .profile-big-pfp {
+            position: relative;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--theme-primary);
+            font-size: 21px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            transition: transform 0.3s var(--ease-expo), border-color 0.25s ease;
+        }
+
+        .profile-big-pfp:hover { transform: scale(1.06); border-color: var(--theme-accent-border); }
+        .profile-big-pfp img { width: 100%; height: 100%; object-fit: cover; }
+
+        .profile-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+        .profile-meta strong { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .profile-meta span { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+
+        .pill-btn {
+            height: 32px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.065);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.22s ease, border-color 0.22s ease, transform 0.25s var(--ease-expo);
+        }
+
+        .pill-btn:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+        .pill-btn:active { transform: scale(0.96); }
+        .pill-btn.accent { background: var(--theme-accent-tint); border-color: var(--theme-accent-border); color: var(--theme-primary); font-weight: 700; }
+        .pill-btn.accent:hover { box-shadow: 0 0 18px var(--theme-accent-glow); }
+        .pill-btn.danger { background: var(--danger-bg); border-color: rgba(236, 109, 116, 0.25); color: var(--danger); }
+        .pill-btn.danger:hover { background: var(--danger); color: #ffffff; }
+
+        .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider-toggle {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+        }
+
+        .slider-toggle::before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            top: 3px;
+            background: rgba(255, 255, 255, 0.72);
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            transition: transform 0.34s var(--ease-spring), background 0.25s ease, width 0.22s ease;
+        }
+
+        .switch:active .slider-toggle::before { width: 20px; }
+
+        input:checked + .slider-toggle {
+            background: var(--theme-accent-tint);
+            border-color: var(--theme-accent-border);
+            box-shadow: 0 0 14px var(--theme-accent-glow);
+        }
+
+        input:checked + .slider-toggle::before { transform: translateX(18px); background: var(--theme-primary); }
+
+        .seg-pill-bar {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            padding: 4px;
+            border-radius: 14px;
+            background: var(--well);
+            border: 1px solid rgba(255, 255, 255, 0.055);
+            width: 100%;
+        }
+
+        .seg-pill-bar.disabled-row { opacity: 0.35; pointer-events: none; }
+
+        .seg-thumb {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 10px;
+            background: var(--theme-accent-tint);
+            border: 1px solid var(--theme-accent-border);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            transition: transform 0.38s var(--ease-glide), width 0.38s var(--ease-glide), height 0.32s var(--ease-glide), opacity 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .seg-item {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            min-width: 60px;
+            height: 32px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 0 10px;
+            cursor: pointer;
+            transition: color 0.24s ease;
+        }
+
+        .seg-item:hover:not(.active) { color: var(--text-primary); }
+        .seg-item.active { color: var(--theme-primary); font-weight: 700; }
+
+        .themes-5-grid { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+
+        .theme-clock-card {
+            background: var(--well);
+            border: 1px solid rgba(255, 255, 255, 0.055);
+            border-radius: 16px;
+            padding: 13px 10px 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.32s var(--ease-expo), background 0.28s ease, border-color 0.28s ease, box-shadow 0.32s ease;
+        }
+
+        .theme-clock-card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.14); }
+        .theme-clock-card.active { background: var(--theme-accent-tint); border-color: var(--theme-accent-border); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35), 0 0 22px var(--theme-accent-glow); }
+
+        .theme-mini-clock { font-size: 20px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+        .theme-card-name { font-size: 11px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; transition: color 0.24s ease; }
+        .theme-clock-card.active .theme-card-name { color: var(--theme-primary); font-weight: 700; }
+
+        .override-chips-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 2px; }
+
+        .override-chip {
+            flex: 1;
+            min-width: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 13px;
+            border-radius: 13px;
+            background: var(--well);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .lock-layouts-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+
+        .layout-wire-card {
+            background: var(--well);
+            border: 1px solid rgba(255, 255, 255, 0.055);
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.32s var(--ease-expo), background 0.28s ease, border-color 0.28s ease, box-shadow 0.32s ease, color 0.25s ease;
+        }
+
+        .layout-wire-card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.14); }
+        .layout-wire-card.active { background: var(--theme-accent-tint); border-color: var(--theme-accent-border); color: var(--theme-primary); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.32), 0 0 18px var(--theme-accent-glow); }
+
+        .wire-stage {
+            height: 46px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.36);
+            border: 1px solid rgba(255, 255, 255, 0.045);
+            padding: 7px;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.28s ease;
+        }
+
+        .layout-wire-card.active .wire-stage { background: rgba(0, 0, 0, 0.24); }
+        .w-bar { background: rgba(255, 255, 255, 0.56); border-radius: 2px; transition: background 0.25s ease; }
+        .w-box { background: rgba(255, 255, 255, 0.18); border-radius: 4px; transition: background 0.25s ease; }
+        .layout-wire-card.active .w-bar { background: var(--theme-primary); }
+        .layout-wire-card.active .w-box { background: rgba(255, 255, 255, 0.26); }
+        .layout-wire-label { font-size: 11.5px; font-weight: 600; text-align: center; color: var(--text-secondary); transition: color 0.24s ease; }
+        .layout-wire-card.active .layout-wire-label { color: var(--theme-primary); font-weight: 700; }
+
+        .tonal-input {
+            flex: 1;
+            min-width: 0;
+            height: 36px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.065);
+            background: var(--well);
+            padding: 0 13px;
+            color: var(--text-primary);
+            font-size: 12.5px;
+            font-weight: 500;
+            transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .tonal-input::placeholder { color: var(--text-muted); }
+        .tonal-input:focus { background: rgba(0, 0, 0, 0.45); border-color: var(--theme-accent-border); box-shadow: 0 0 16px var(--theme-accent-glow); }
+
+        .field-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+
+        .font-chips-scroll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 170px; overflow-y: auto; padding-right: 2px; scrollbar-width: none; }
+        .font-chips-scroll::-webkit-scrollbar { display: none; }
+
+        .font-tile {
+            background: var(--well);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.24s var(--ease-expo);
+        }
+
+        .font-tile:hover { background: rgba(255, 255, 255, 0.06); color: var(--text-primary); }
+        .font-tile.active { background: var(--theme-accent-tint); border-color: var(--theme-accent-border); color: var(--theme-primary); }
+        .font-tile-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .font-tile-aa { font-size: 11.5px; opacity: 0.7; font-weight: 700; flex-shrink: 0; }
+
+        .slider-row { display: flex; align-items: center; gap: 10px; width: 100%; }
+        .slider-lbl { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); width: 70px; flex-shrink: 0; }
+
+        .slider-input {
+            flex: 1;
+            height: 5px;
+            border-radius: 999px;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+            background: linear-gradient(to right, var(--theme-secondary) 0%, var(--theme-primary) var(--pct, 50%), rgba(255, 255, 255, 0.12) var(--pct, 50%), rgba(255, 255, 255, 0.12) 100%);
+        }
+
+        .slider-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+            transition: transform 0.18s var(--ease-expo);
+        }
+
+        .slider-input::-webkit-slider-thumb:hover { transform: scale(1.18); }
+        .slider-input::-moz-range-thumb { width: 14px; height: 14px; border: none; border-radius: 50%; background: #ffffff; cursor: pointer; }
+
+        .val-pill {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.065);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 4px 8px;
+            border-radius: 8px;
+            min-width: 48px;
+            text-align: center;
+        }
+
+        .color-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+        .color-swatch-well {
+            position: relative;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.24s var(--ease-expo);
+        }
+
+        .color-swatch-well:hover { transform: scale(1.1); }
+        .color-swatch-well input[type="color"] { position: absolute; inset: -8px; width: 48px; height: 48px; opacity: 0; cursor: pointer; }
+
+        .wp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; width: 100%; }
+
+        .wp-card {
+            background: var(--well);
+            border: 1px solid rgba(255, 255, 255, 0.055);
+            border-radius: 15px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 62px;
+            cursor: pointer;
+            transition: transform 0.28s var(--ease-expo), background 0.24s ease, border-color 0.24s ease;
+        }
+
+        .wp-card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); }
+        .wp-card.active { background: var(--theme-accent-tint); border-color: var(--theme-accent-border); color: var(--theme-primary); }
+        .wp-title { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wp-type { font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
+        .wp-card.active .wp-type { color: var(--theme-secondary); }
+
+        .gradient-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; }
+
+        .gradient-card {
+            height: 48px;
+            border-radius: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+            cursor: pointer;
+            transition: transform 0.26s var(--ease-expo), border-color 0.22s ease, box-shadow 0.24s ease;
+        }
+
+        .gradient-card:hover { transform: translateY(-2px); border-color: var(--theme-primary); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45); }
+
+        .perf-mode-container { transition: opacity 0.3s ease; }
+
+        .apps-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+        .app-tile {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 13px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: background 0.22s ease, border-color 0.22s ease;
+        }
+
+        .app-tile:hover { background: var(--card-hover); border-color: var(--card-border-hover); }
+        .app-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .app-meta img { width: 30px; height: 30px; border-radius: 9px; object-fit: contain; background: rgba(255, 255, 255, 0.06); padding: 3px; }
+        .app-meta strong { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 26px 16px;
+            text-align: center;
+            border-radius: 18px;
+            background: var(--well);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+
+        .search-result-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.22s ease, border-color 0.22s ease, transform 0.24s var(--ease-expo);
+        }
+
+        .search-result-card:hover { background: var(--card-hover); border-color: var(--card-border-hover); transform: translateY(-1px); }
+
+        .search-tab-tag { font-size: 11px; font-weight: 700; color: var(--text-secondary); background: rgba(255, 255, 255, 0.07); padding: 4px 10px; border-radius: 999px; }
+
+        .glass-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: rgba(4, 5, 8, 0.56);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.26s ease;
+        }
+
+        .glass-modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+        .glass-modal-card {
+            width: 376px;
+            max-width: 90vw;
+            background: rgba(16, 18, 24, 0.88);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transform: scale(0.94) translateY(8px);
+            transition: transform 0.34s var(--ease-expo);
+        }
+
+        .glass-modal-backdrop.open .glass-modal-card { transform: scale(1) translateY(0); }
+
+        .modal-pfp-row { display: flex; align-items: center; gap: 14px; padding-bottom: 4px; }
+
+        .modal-pfp-preview {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--theme-primary);
+            font-size: 20px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .modal-pfp-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+        .glass-modal-textarea {
+            width: 100%;
+            height: 110px;
+            resize: none;
+            background: var(--well);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        .toast-pill {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px) scale(0.96);
+            z-index: 100;
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: rgba(15, 17, 22, 0.86);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.26s ease, transform 0.34s var(--ease-expo);
+        }
+
+        .toast-pill.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+        .toast-check {
+            width: 14px;
+            height: 14px;
+            stroke: var(--theme-secondary);
+            stroke-width: 2.2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 24;
+            stroke-dashoffset: 24;
+        }
+
+        .toast-pill.show .toast-check { animation: drawCheck 0.45s 0.05s var(--ease-expo) forwards; }
+
+        @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+        @media (max-width: 760px) {
+            .bento-2, .apps-bento, .font-chips-scroll { grid-template-columns: 1fr; }
+            .themes-5-grid, .lock-layouts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .gradient-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .stage-topbar, .stage-scroll { padding-left: 16px; padding-right: 16px; }
+        }
+    </style>
+</head>
+<body data-theme="obsidian">
+
+    <canvas id="standalone-bg"></canvas>
+
+    <div class="app-shell">
+        <aside class="icon-rail">
+            <button type="button" class="rail-avatar-btn" id="rail-avatar" onclick="openProfileModal()" title="Edit profile"></button>
+            <nav class="rail-nav" id="rail-nav">
+                <div id="rail-indicator"></div>
+                <button type="button" class="rail-btn active" data-tab="home" data-idx="0" onclick="setTab('home', this)">
+                    <svg class="svg-ico" viewBox="0 0 24 24">
+                        <path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5z"></path>
+                        <path class="ico-home-door" d="M9.5 20.5V14a2.5 2.5 0 0 1 5 0v6.5"></path>
+                    </svg>
+                    <span>Home</span>
+                </button>
+                <button type="button" class="rail-btn" data-tab="appearance" data-idx="1" onclick="setTab('appearance', this)">
+                    <svg class="svg-ico" viewBox="0 0 24 24">
+                        <rect class="ico-look-layer1" x="4" y="5" width="11" height="14" rx="3"></rect>
+                        <path class="ico-look-layer2" d="M15 7.5l3.5 1a2 2 0 0 1 1.3 2.5l-2.3 7.5a2 2 0 0 1-2.5 1.3L12 18.9"></path>
+                    </svg>
+                    <span>Look</span>
+                </button>
+                <button type="button" class="rail-btn" data-tab="dock" data-idx="2" onclick="setTab('dock', this)">
+                    <svg class="svg-ico" viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="16" rx="3.5"></rect>
+                        <line class="ico-dock-p1" x1="7.5" y1="16" x2="8.5" y2="16"></line>
+                        <line class="ico-dock-p2" x1="11.5" y1="16" x2="12.5" y2="16"></line>
+                        <line class="ico-dock-p3" x1="15.5" y1="16" x2="16.5" y2="16"></line>
+                    </svg>
+                    <span>Dock</span>
+                </button>
+                <button type="button" class="rail-btn" data-tab="wallpapers" data-idx="3" onclick="setTab('wallpapers', this)">
+                    <svg class="svg-ico" viewBox="0 0 24 24">
+                        <rect x="3" y="4.5" width="18" height="15" rx="3.5"></rect>
+                        <circle class="ico-wall-sun" cx="9" cy="9.5" r="1.5"></circle>
+                        <path d="M4.5 17l4.5-4.5 3.5 3.5 3-3 4 4"></path>
+                    </svg>
+                    <span>Walls</span>
+                </button>
+                <button type="button" class="rail-btn" data-tab="system" data-idx="4" onclick="setTab('system', this)">
+                    <svg class="svg-ico" viewBox="0 0 24 24">
+                        <line x1="4" y1="8.5" x2="20" y2="8.5"></line>
+                        <circle class="ico-sys-k1" cx="9" cy="8.5" r="2.2" fill="var(--glass-bg)"></circle>
+                        <line x1="4" y1="15.5" x2="20" y2="15.5"></line>
+                        <circle class="ico-sys-k2" cx="15" cy="15.5" r="2.2" fill="var(--glass-bg)"></circle>
+                    </svg>
+                    <span>System</span>
+                </button>
+                <button type="button" class="rail-btn" data-tab="notifications" data-idx="5" onclick="setTab('notifications', this)">
+                    <svg class="svg-ico" viewBox="0 0 24 24">
+                        <g class="ico-bell-body">
+                            <path d="M6.5 14.5v-4a5.5 5.5 0 0 1 11 0v4l1.5 2H5l1.5-2z"></path>
+                            <path d="M10 19a2 2 0 0 0 4 0"></path>
+                        </g>
+                    </svg>
+                    <span>Alerts</span>
+                </button>
+                <button type="button" class="rail-btn" data-tab="privacy" data-idx="6" onclick="setTab('privacy', this)">
+                    <svg class="svg-ico" viewBox="0 0 24 24">
+                        <path d="M12 3.5l7 3v5.5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6.5l7-3z"></path>
+                        <circle class="ico-shield-core" cx="12" cy="11.5" r="2"></circle>
+                    </svg>
+                    <span>Privacy</span>
+                </button>
+                <button type="button" class="rail-btn" data-tab="apps" data-idx="7" onclick="setTab('apps', this)">
+                    <svg class="svg-ico" viewBox="0 0 24 24">
+                        <rect class="ico-app-q ico-app-q1" x="4.5" y="4.5" width="6" height="6" rx="1.8"></rect>
+                        <rect class="ico-app-q ico-app-q2" x="13.5" y="4.5" width="6" height="6" rx="1.8"></rect>
+                        <rect class="ico-app-q ico-app-q3" x="4.5" y="13.5" width="6" height="6" rx="1.8"></rect>
+                        <rect class="ico-app-q ico-app-q4" x="13.5" y="13.5" width="6" height="6" rx="1.8"></rect>
+                    </svg>
+                    <span>Apps</span>
+                </button>
+            </nav>
+        </aside>
+
+        <main class="main-stage">
+            <header class="stage-topbar">
+                <h1 class="stage-title" id="stage-title">Home</h1>
+                <div class="search-pill">
+                    <svg class="svg-ico xs" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="6.5"></circle>
+                        <line x1="16" y1="16" x2="20" y2="20"></line>
+                    </svg>
+                    <input type="text" id="side-search" placeholder="Search" oninput="filterTabs(this.value)">
+                    <button type="button" class="search-clear" id="search-clear-btn" onclick="clearSearch()">
+                        <svg class="svg-ico xs" style="width:10px;height:10px;" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="stage-scroll" id="settings-content">
+                <section class="tab-view hidden-tab" id="tab-search-results">
+                    <div id="search-results-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                </section>
+
+                <section class="tab-view active" id="tab-home">
+                    <div class="bento-2">
+                        <div class="bento-card" data-search-title="Profile">
+                            <div class="profile-hero">
+                                <div class="profile-big-pfp" id="home-avatar" onclick="openProfileModal()">U</div>
+                                <div class="profile-meta">
+                                    <strong id="home-user">User</strong>
+                                    <span id="home-pc">Figure PC</span>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:8px;">
+                                <button type="button" class="pill-btn accent" onclick="openProfileModal()">Edit Profile</button>
+                                <button type="button" class="pill-btn" onclick="editPC()">Rename PC</button>
+                            </div>
+                        </div>
+
+                        <div class="bento-card" style="justify-content:space-between;">
+                            <div class="card-head" data-search-title="Clock Format">
+                                <span class="card-label">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><polyline points="12 7.5 12 12 15 13.5"></polyline></svg>
+                                    Clock Format
+                                </span>
+                                <div class="seg-pill-bar" style="width:auto;min-width:136px;">
+                                    <button type="button" class="seg-item active" id="btn-clock-12h" onclick="setClockFormat(false)">12H</button>
+                                    <button type="button" class="seg-item" id="btn-clock-24h" onclick="setClockFormat(true)">24H</button>
+                                </div>
+                            </div>
+                            <div class="card-head" data-search-title="Media Sidebar">
+                                <span class="card-label">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"></rect><line x1="15" y1="4.5" x2="15" y2="19.5"></line></svg>
+                                    Media Sidebar
+                                </span>
+                                <label class="switch">
+                                    <input type="checkbox" id="chk-show-sidebar" checked onchange="toggleSidebarFromSettings(this.checked)">
+                                    <span class="slider-toggle"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-card" data-search-title="Quick Wallpapers">
+                        <div class="card-head">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"></rect><circle cx="8.5" cy="9.5" r="1.4"></circle><path d="M5 17l4.5-4.5 3.5 3 3-2.5 3.5 4"></path></svg>
+                                Wallpapers
+                            </span>
+                            <button type="button" class="pill-btn" onclick="setTab('wallpapers')">See all</button>
+                        </div>
+                        <div class="wp-grid" id="home-wp-grid"></div>
+                    </div>
+                </section>
+
+                <section class="tab-view hidden-tab" id="tab-appearance">
+                    <div class="bento-card" data-search-title="System Theme">
+                        <div class="card-head">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 0 0 17V3.5z" fill="currentColor" opacity="0.2"></path></svg>
+                                Theme
+                            </span>
+                        </div>
+                        <div class="themes-5-grid" id="themes-container">
+                            <div class="theme-clock-card active" data-theme="obsidian" onclick="setThemeMode('obsidian')">
+                                <div class="theme-mini-clock"><span style="color:#ffffff;">07</span><span style="color:#9aa0ae;">:45</span></div>
+                                <span class="theme-card-name">Obsidian</span>
+                            </div>
+                            <div class="theme-clock-card" data-theme="gold" onclick="setThemeMode('gold')">
+                                <div class="theme-mini-clock"><span style="color:#f7efe4;">07</span><span style="color:#dfb065;">:45</span></div>
+                                <span class="theme-card-name">Gold</span>
+                            </div>
+                            <div class="theme-clock-card" data-theme="moss" onclick="setThemeMode('moss')">
+                                <div class="theme-mini-clock"><span style="color:#eaf4ec;">07</span><span style="color:#7cb98f;">:45</span></div>
+                                <span class="theme-card-name">Moss</span>
+                            </div>
+                            <div class="theme-clock-card" data-theme="crimson" onclick="setThemeMode('crimson')">
+                                <div class="theme-mini-clock"><span style="color:#faecee;">07</span><span style="color:#d4626b;">:45</span></div>
+                                <span class="theme-card-name">Crimson</span>
+                            </div>
+                            <div class="theme-clock-card" data-theme="sandstone" onclick="setThemeMode('sandstone')">
+                                <div class="theme-mini-clock"><span style="color:#f7f0e9;">07</span><span style="color:#d68562;">:45</span></div>
+                                <span class="theme-card-name">Sandstone</span>
+                            </div>
+                        </div>
+
+                        <div class="override-chips-row" data-search-title="Theme Overrides">
+                            <div class="override-chip">
+                                <span>System Text</span>
+                                <label class="switch"><input type="checkbox" id="chk-theme-text" checked onchange="updateThemeExclusions()"><span class="slider-toggle"></span></label>
+                            </div>
+                            <div class="override-chip">
+                                <span>Dock</span>
+                                <label class="switch"><input type="checkbox" id="chk-theme-dock" checked onchange="updateThemeExclusions()"><span class="slider-toggle"></span></label>
+                            </div>
+                            <div class="override-chip">
+                                <span>Highlights</span>
+                                <label class="switch"><input type="checkbox" id="chk-theme-accents" checked onchange="updateThemeExclusions()"><span class="slider-toggle"></span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-card" data-search-title="Lock Screen Layout">
+                        <div class="card-head">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>
+                                Lock Screen
+                            </span>
+                        </div>
+                        <div class="lock-layouts-grid" id="lock-layout-grid">
+                            <div class="layout-wire-card active" data-val="sddm" onclick="setLock('sddm')">
+                                <div class="wire-stage"><div style="margin-top:auto;"><div class="w-bar" style="width:24px;height:6px;margin-bottom:3px;"></div><div class="w-bar" style="width:36px;height:3px;opacity:0.45;"></div></div></div>
+                                <span class="layout-wire-label">SDDM Focus</span>
+                            </div>
+                            <div class="layout-wire-card" data-val="stacked" onclick="setLock('stacked')">
+                                <div class="wire-stage"><div style="margin:auto;display:flex;flex-direction:column;align-items:center;gap:3px;"><div class="w-bar" style="width:16px;height:6px;"></div><div class="w-bar" style="width:16px;height:6px;opacity:0.5;"></div><div class="w-box" style="width:32px;height:9px;"></div></div></div>
+                                <span class="layout-wire-label">Stacked</span>
+                            </div>
+                            <div class="layout-wire-card" data-val="bento" onclick="setLock('bento')">
+                                <div class="wire-stage"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;height:100%;"><div class="w-box"></div><div class="w-box"></div></div></div>
+                                <span class="layout-wire-label">Bento</span>
+                            </div>
+                            <div class="layout-wire-card" data-val="minimal" onclick="setLock('minimal')">
+                                <div class="wire-stage"><div style="margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;"><div class="w-bar" style="width:20px;height:6px;"></div><div class="w-box" style="width:32px;height:9px;border-radius:99px;"></div></div></div>
+                                <span class="layout-wire-label">Minimal</span>
+                            </div>
+                            <div class="layout-wire-card" data-val="classic" onclick="setLock('classic')">
+                                <div class="wire-stage"><div style="margin:auto;display:flex;flex-direction:column;align-items:center;gap:3px;"><div class="w-bar" style="width:22px;height:5px;"></div><div class="w-box" style="width:11px;height:11px;border-radius:50%;"></div><div class="w-bar" style="width:26px;height:4px;opacity:0.5;"></div></div></div>
+                                <span class="layout-wire-label">Classic</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-2">
+                        <div class="bento-card" data-search-title="Typography Font">
+                            <div class="card-head">
+                                <span class="card-label">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24"><polyline points="5 7 5 5 19 5 19 7"></polyline><line x1="12" y1="5" x2="12" y2="19"></line><line x1="9" y1="19" x2="15" y2="19"></line></svg>
+                                    Font
+                                </span>
+                            </div>
+                            <div class="field-row">
+                                <input type="text" id="font-search-input" class="tonal-input" placeholder="Search font..." oninput="handleFontSearch(this.value)">
+                                <button type="button" class="pill-btn accent" onclick="applyCustomFontDirect()">Apply</button>
+                            </div>
+                            <div class="font-chips-scroll" id="font-results-container"></div>
+                        </div>
+
+                        <div class="bento-card" data-search-title="Weekday Header">
+                            <div class="card-head">
+                                <span class="card-label">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"></rect><line x1="4" y1="10" x2="20" y2="10"></line><line x1="8.5" y1="3.5" x2="8.5" y2="6.5"></line><line x1="15.5" y1="3.5" x2="15.5" y2="6.5"></line></svg>
+                                    Weekday Header
+                                </span>
+                            </div>
+                            <div class="seg-pill-bar" id="day-pos-bar">
+                                <button type="button" class="seg-item" data-val="left" onclick="setDayPos('left', this)">Left</button>
+                                <button type="button" class="seg-item active" data-val="center" onclick="setDayPos('center', this)">Center</button>
+                                <button type="button" class="seg-item" data-val="right" onclick="setDayPos('right', this)">Right</button>
+                                <button type="button" class="seg-item" data-val="hidden" onclick="setDayPos('hidden', this)">Off</button>
+                            </div>
+                            <div class="slider-row">
+                                <span class="slider-lbl">Horizontal</span>
+                                <input type="range" class="slider-input" id="day-offset-x" min="0" max="100" value="50" oninput="adjustDayHeaderX(this.value)" onchange="commitDayHeaderX(this.value)">
+                                <span class="val-pill" id="val-day-x">50%</span>
+                            </div>
+                            <div class="slider-row">
+                                <span class="slider-lbl">Vertical</span>
+                                <input type="range" class="slider-input" id="day-offset-y" min="0" max="600" value="25" oninput="adjustDayHeaderY(this.value)" onchange="commitDayHeaderY(this.value)">
+                                <span class="val-pill" id="val-day-y">25px</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-view hidden-tab" id="tab-dock">
+                    <div class="bento-2">
+                        <div class="bento-card compact-row" data-search-title="Windows Taskbar Mode">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"></rect><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+                                Taskbar Mode
+                            </span>
+                            <label class="switch"><input type="checkbox" id="chk-win-taskbar" onchange="toggleWinTaskbar(this.checked)"><span class="slider-toggle"></span></label>
+                        </div>
+                        <div class="bento-card compact-row" data-search-title="Running Unpinned Apps">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"></rect><circle cx="16.75" cy="16.75" r="3"></circle></svg>
+                                Running Apps
+                            </span>
+                            <label class="switch"><input type="checkbox" id="chk-unpinned-apps" onchange="toggleUnpinnedApps(this.checked)"><span class="slider-toggle"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="bento-2">
+                        <div class="bento-card" data-search-title="Dock Physics">
+                            <div class="card-head">
+                                <span class="card-label">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M4 14c3-5 6 5 9 0s5 3 7-2"></path></svg>
+                                    Physics
+                                </span>
+                            </div>
+                            <div class="seg-pill-bar" id="dock-texture-row">
+                                <button type="button" class="seg-item active" data-texture="none" onclick="setDockTexture('none', this)">Standard</button>
+                                <button type="button" class="seg-item" data-texture="reactive" onclick="setDockTexture('reactive', this)">Reactive</button>
+                                <button type="button" class="seg-item" data-texture="jelly" onclick="setDockTexture('jelly', this)">Jelly</button>
+                                <button type="button" class="seg-item" data-texture="carbon" onclick="setDockTexture('carbon', this)">Carbon</button>
+                                <button type="button" class="seg-item" data-texture="frosted" onclick="setDockTexture('frosted', this)">Frosted</button>
+                            </div>
+                        </div>
+
+                        <div class="bento-card" data-search-title="Dock Edge Position">
+                            <div class="card-head">
+                                <span class="card-label">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24"><polyline points="9 5 12 2.5 15 5"></polyline><polyline points="9 19 12 21.5 15 19"></polyline><polyline points="5 9 2.5 12 5 15"></polyline><polyline points="19 9 21.5 12 19 15"></polyline></svg>
+                                    Position
+                                </span>
+                            </div>
+                            <div class="seg-pill-bar" id="dock-orient-row">
+                                <button type="button" class="seg-item active" data-val="bottom" onclick="setDockPos('bottom', this)">Bottom</button>
+                                <button type="button" class="seg-item" data-val="top" onclick="setDockPos('top', this)">Top</button>
+                                <button type="button" class="seg-item" data-val="left" onclick="setDockPos('left', this)">Left</button>
+                                <button type="button" class="seg-item" data-val="right" onclick="setDockPos('right', this)">Right</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-card" data-search-title="Dock Material Color Opacity">
+                        <div class="card-head">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M12 3.5s5.5 6 5.5 10a5.5 5.5 0 0 1-11 0c0-4 5.5-10 5.5-10z"></path></svg>
+                                Surface
+                            </span>
+                            <div class="seg-pill-bar" id="dock-mat-row" style="width:auto;">
+                                <button type="button" class="seg-item active" data-val="glass" onclick="setDockMaterial('glass', this)">Glass</button>
+                                <button type="button" class="seg-item" data-val="solid" onclick="setDockMaterial('solid', this)">Solid</button>
+                                <button type="button" class="seg-item" data-val="invisible" onclick="setDockMaterial('invisible', this)">Hidden</button>
+                            </div>
+                        </div>
+
+                        <div class="bento-2">
+                            <div class="slider-row">
+                                <span class="slider-lbl">Opacity</span>
+                                <input type="range" class="slider-input" id="dock-opacity-range" min="10" max="100" value="50" oninput="setDockTransparency(this.value)" onchange="commitDockTransparency(this.value)">
+                                <span class="val-pill" id="val-dock-opacity">50%</span>
+                            </div>
+                            <div class="color-row">
+                                <span class="slider-lbl">Tint</span>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <span class="val-pill" id="dock-color-hex">#050505</span>
+                                    <div class="color-swatch-well" id="dock-color-swatch" style="background:#050505;">
+                                        <input type="color" id="dock-color-picker" value="#050505" oninput="setDockCustomColor(this.value)" onchange="commitDockCustomColor(this.value)">
+                                    </div>
+                                    <button type="button" class="pill-btn" onclick="resetDockColor()">Reset</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="field-row">
+                            <input type="text" id="dock-bg-url" class="tonal-input" placeholder="Dock image or GIF URL...">
+                            <button type="button" class="pill-btn accent" onclick="applyDockBgImage()">Apply</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-view hidden-tab" id="tab-wallpapers">
+                    <div class="bento-2">
+                        <div class="bento-card compact-row" data-search-title="Performance Mode">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M5 17a8 8 0 1 1 14 0"></path><line x1="12" y1="13" x2="15.5" y2="9.5"></line></svg>
+                                Performance Mode
+                            </span>
+                            <label class="switch"><input type="checkbox" id="chk-perf-mode" onchange="togglePerformanceMode(this.checked)"><span class="slider-toggle"></span></label>
+                        </div>
+                        <div class="bento-card compact-row" data-search-title="Custom Wallpaper URL" style="gap:8px;">
+                            <input type="text" id="custom-wp" class="tonal-input" placeholder="Paste image or video URL...">
+                            <button type="button" class="pill-btn accent" onclick="applyCustomWp()">Set</button>
+                        </div>
+                    </div>
+
+                    <div class="bento-card perf-mode-container" data-search-title="Interactive Canvas Backgrounds">
+                        <div class="card-head">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M12 3l1.8 4.8L18.5 9.5l-4.7 1.7L12 16l-1.8-4.8L5.5 9.5l4.7-1.7L12 3z"></path></svg>
+                                Interactive Canvas
+                            </span>
+                        </div>
+                        <div class="seg-pill-bar" id="bgfx-bar">
+                            <button type="button" class="seg-item active" data-bgfx="none" onclick="setInteractiveBg('none', this)">None</button>
+                            <button type="button" class="seg-item" data-bgfx="lines" onclick="setInteractiveBg('lines', this)">Lines</button>
+                            <button type="button" class="seg-item" data-bgfx="swirl" onclick="setInteractiveBg('swirl', this)">Swirl</button>
+                            <button type="button" class="seg-item" data-bgfx="repulse" onclick="setInteractiveBg('repulse', this)">Repulse</button>
+                            <button type="button" class="seg-item" data-bgfx="rain" onclick="setInteractiveBg('rain', this)">Rain</button>
+                            <button type="button" class="seg-item" data-bgfx="stars" onclick="setInteractiveBg('stars', this)">Stars</button>
+                            <button type="button" class="seg-item" data-bgfx="grid" onclick="setInteractiveBg('grid', this)">Grid</button>
+                            <button type="button" class="seg-item" data-bgfx="waves" onclick="setInteractiveBg('waves', this)">Waves</button>
+                            <button type="button" class="seg-item" data-bgfx="orbs" onclick="setInteractiveBg('orbs', this)">Orbs</button>
+                        </div>
+                    </div>
+
+                    <div class="bento-card perf-mode-container" data-search-title="Static Gradients">
+                        <div class="card-head">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="15" rx="3.5"></rect><line x1="4" y1="12" x2="20" y2="12"></line></svg>
+                                Gradients
+                            </span>
+                        </div>
+                        <div class="gradient-grid">
+                            <div class="gradient-card" style="background:#000000;" onclick="applyGradientWp('#000000', 'Black')">Black</div>
+                            <div class="gradient-card" style="background:linear-gradient(135deg,#0b0d13,#151922);" onclick="applyGradientWp('linear-gradient(135deg, #0b0d13, #151922)', 'Slate')">Slate</div>
+                            <div class="gradient-card" style="background:linear-gradient(135deg,#060a14,#0f1a30);" onclick="applyGradientWp('linear-gradient(135deg, #060a14, #0f1a30)', 'Midnight')">Midnight</div>
+                            <div class="gradient-card" style="background:linear-gradient(135deg,#111111,#1e1e1e);" onclick="applyGradientWp('linear-gradient(135deg, #111111, #1e1e1e)', 'Carbon')">Carbon</div>
+                            <div class="gradient-card" style="background:linear-gradient(135deg,#08120d,#10241a);" onclick="applyGradientWp('linear-gradient(135deg, #08120d, #10241a)', 'Forest')">Forest</div>
+                            <div class="gradient-card" style="background:linear-gradient(135deg,#150909,#291212);" onclick="applyGradientWp('linear-gradient(135deg, #150909, #291212)', 'Crimson')">Crimson</div>
+                        </div>
+                    </div>
+
+                    <div class="bento-card" data-search-title="Wallpaper Gallery">
+                        <div class="card-head">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"></rect><path d="M5 17l5-5 3.5 3.5 2.5-2.5 3 4"></path></svg>
+                                Gallery
+                            </span>
+                        </div>
+                        <div class="wp-grid" id="main-wp-grid"></div>
+                    </div>
+                </section>
+
+                <section class="tab-view hidden-tab" id="tab-system">
+                    <div class="bento-2">
+                        <div class="bento-card compact-row" data-search-title="Pause Backgrounds">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2"></rect><rect x="13.5" y="5" width="4" height="14" rx="1.2"></rect></svg>
+                                Pause When Busy
+                            </span>
+                            <label class="switch"><input type="checkbox" id="chk-bg-pause" onchange="sendSys('optBg', this.checked)"><span class="slider-toggle"></span></label>
+                        </div>
+                        <div class="bento-card compact-row" data-search-title="Fast Boot">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><polygon points="13 3 5 14 11.5 14 10.5 21 19 10 12.5 10 13 3"></polygon></svg>
+                                Fast Boot
+                            </span>
+                            <label class="switch"><input type="checkbox" id="chk-fast-boot" onchange="sendSys('shortBoot', this.checked)"><span class="slider-toggle"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="bento-card" data-search-title="Auto Lock Inactivity">
+                        <div class="card-head">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M6.5 4h11"></path><path d="M6.5 20h11"></path><path d="M8 4v3.5l4 4.5-4 4.5V20"></path><path d="M16 4v3.5l-4 4.5 4 4.5V20"></path></svg>
+                                Auto-Lock
+                            </span>
+                        </div>
+                        <div class="seg-pill-bar" id="autolock-bar">
+                            <button type="button" class="seg-item active" data-locktime="off" onclick="setAutoLock('off', this)">Off</button>
+                            <button type="button" class="seg-item" data-locktime="60" onclick="setAutoLock(60, this)">1m</button>
+                            <button type="button" class="seg-item" data-locktime="180" onclick="setAutoLock(180, this)">3m</button>
+                            <button type="button" class="seg-item" data-locktime="300" onclick="setAutoLock(300, this)">5m</button>
+                            <button type="button" class="seg-item" data-locktime="600" onclick="setAutoLock(600, this)">10m</button>
+                        </div>
+                    </div>
+
+                    <div class="bento-card" data-search-title="Backup Restore">
+                        <div class="card-head">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"></ellipse><path d="M5 6.5v11c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-11"></path><path d="M5 12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8"></path></svg>
+                                Backup
+                            </span>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="pill-btn accent" onclick="exportFullSave()">Export</button>
+                            <button type="button" class="pill-btn" onclick="copyBackupToClipboard()">Copy JSON</button>
+                            <button type="button" class="pill-btn" onclick="triggerImportFileInput()">Restore</button>
+                            <input type="file" id="backup-file-input" accept=".json" style="display:none;" onchange="handleBackupFileChosen(this)">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-view hidden-tab" id="tab-notifications">
+                    <div class="apps-bento" id="alerts-list"></div>
+                </section>
+
+                <section class="tab-view hidden-tab" id="tab-privacy">
+                    <div class="bento-card" data-search-title="Tab Disguise">
+                        <div class="card-head">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M3 12c2.5-4.5 6-6.5 9-6.5s6.5 2 9 6.5c-2.5 4.5-6 6.5-9 6.5s-6.5-2-9-6.5z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
+                                Tab Disguise
+                            </span>
+                        </div>
+                        <div class="seg-pill-bar" id="cloak-bar">
+                            <button type="button" class="seg-item active" data-cloak="none" onclick="setCloak('none', this)">None</button>
+                            <button type="button" class="seg-item" data-cloak="google" onclick="setCloak('google', this)">Google</button>
+                            <button type="button" class="seg-item" data-cloak="drive" onclick="setCloak('drive', this)">Drive</button>
+                            <button type="button" class="seg-item" data-cloak="canvas" onclick="setCloak('canvas', this)">Canvas</button>
+                            <button type="button" class="seg-item" data-cloak="classroom" onclick="setCloak('classroom', this)">Classroom</button>
+                        </div>
+                    </div>
+
+                    <div class="bento-2">
+                        <div class="bento-card compact-row" data-search-title="Panic Key">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"></rect><line x1="7" y1="10" x2="7.01" y2="10"></line><line x1="11" y1="10" x2="11.01" y2="10"></line><line x1="15" y1="10" x2="17" y2="10"></line><line x1="8" y1="14" x2="16" y2="14"></line></svg>
+                                Panic Key
+                            </span>
+                            <button type="button" class="pill-btn" id="panic-btn" onclick="recordPanicKey()" style="font-family:var(--font-mono);min-width:44px;">`</button>
+                        </div>
+                        <div class="bento-card compact-row" data-search-title="Confirm Exit">
+                            <span class="card-label">
+                                <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M19 5v14"></path></svg>
+                                Confirm Exit
+                            </span>
+                            <label class="switch"><input type="checkbox" id="chk-leave" onchange="sendSys('redirectConfirm', this.checked)"><span class="slider-toggle"></span></label>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-view hidden-tab" id="tab-apps">
+                    <div class="apps-bento" id="apps-list"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div class="glass-modal-backdrop" id="glass-modal">
+        <div class="glass-modal-card">
+            <div class="card-head">
+                <strong id="glass-modal-title" style="font-size:15.5px;font-weight:800;">Edit Profile</strong>
+                <button type="button" class="pill-btn" style="width:28px;height:28px;padding:0;" onclick="closeGlassModal()">
+                    <svg class="svg-ico xs" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <div class="modal-pfp-row" id="modal-pfp-block" style="display:none;">
+                <div class="modal-pfp-preview" id="modal-pfp-preview">U</div>
+                <div style="display:flex;flex-direction:column;gap:7px;flex:1;">
+                    <div style="display:flex;gap:7px;">
+                        <button type="button" class="pill-btn" style="height:29px;font-size:11.5px;" onclick="document.getElementById('modal-pfp-file').click()">Upload Photo</button>
+                        <button type="button" class="pill-btn" style="height:29px;font-size:11.5px;" onclick="clearModalPfp()">Reset</button>
+                        <input type="file" id="modal-pfp-file" accept="image/*" style="display:none;" onchange="handlePfpFile(this)">
+                    </div>
+                    <input type="text" id="modal-pfp-url" class="tonal-input" style="height:31px;font-size:11.5px;" placeholder="Or paste avatar URL..." oninput="previewModalPfpUrl(this.value)">
+                </div>
+            </div>
+
+            <input type="text" id="glass-modal-input" class="tonal-input" autocomplete="off">
+            <textarea id="glass-modal-textarea" class="glass-modal-textarea" style="display:none;" readonly></textarea>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" class="pill-btn" id="glass-modal-cancel" onclick="closeGlassModal()">Cancel</button>
+                <button type="button" class="pill-btn accent" id="glass-modal-confirm">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-pill" id="toast-pill">
+        <svg class="toast-check" viewBox="0 0 24 24"><polyline points="5 12.5 10 17.5 19.5 7"></polyline></svg>
+        <span id="toast-msg">Saved</span>
+    </div>
+
+    <script>
+        (function() {
+            if (window.self === window.top) {
+                document.documentElement.classList.add('is-standalone');
+                var cvs = document.getElementById('standalone-bg');
+                if (cvs) {
+                    var ctx = cvs.getContext('2d'), w = cvs.width = window.innerWidth, h = cvs.height = window.innerHeight, t = 0;
+                    var stars = Array.from({ length: 85 }, function() {
+                        return { x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.3, a: Math.random(), s: Math.random() * 0.015 + 0.004 };
+                    });
+                    var shooters = [];
+                    window.addEventListener('resize', function() {
+                        w = cvs.width = window.innerWidth;
+                        h = cvs.height = window.innerHeight;
+                    });
+                    (function draw() {
+                        t += 0.008;
+                        ctx.fillStyle = '#05060a';
+                        ctx.fillRect(0, 0, w, h);
+
+                        var glow1 = ctx.createRadialGradient(w * 0.2, h * 0.18, 0, w * 0.2, h * 0.18, w * 0.45);
+                        glow1.addColorStop(0, 'rgba(130, 145, 210, 0.12)');
+                        glow1.addColorStop(1, 'transparent');
+                        ctx.fillStyle = glow1;
+                        ctx.fillRect(0, 0, w, h);
+
+                        var glow2 = ctx.createRadialGradient(w * 0.82, h * 0.84, 0, w * 0.82, h * 0.84, w * 0.48);
+                        glow2.addColorStop(0, 'rgba(214, 130, 148, 0.11)');
+                        glow2.addColorStop(1, 'transparent');
+                        ctx.fillStyle = glow2;
+                        ctx.fillRect(0, 0, w, h);
+
+                        for (var i = 0; i < stars.length; i++) {
+                            var st = stars[i];
+                            st.a += st.s;
+                            var al = (Math.sin(st.a) * 0.5 + 0.5) * 0.65 + 0.15;
+                            ctx.fillStyle = 'rgba(255,255,255,' + al.toFixed(2) + ')';
+                            ctx.beginPath();
+                            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+
+                        if (Math.random() < 0.014) {
+                            shooters.push({ x: Math.random() * w * 0.9, y: Math.random() * h * 0.4, vx: 6 + Math.random() * 4, vy: 2.8 + Math.random() * 2, life: 1 });
+                        }
+                        for (var j = shooters.length - 1; j >= 0; j--) {
+                            var sh = shooters[j];
+                            sh.x += sh.vx; sh.y += sh.vy; sh.life -= 0.025;
+                            var grad = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * 11, sh.y - sh.vy * 11);
+                            grad.addColorStop(0, 'rgba(255,255,255,' + Math.max(0, sh.life * 0.85) + ')');
+                            grad.addColorStop(1, 'transparent');
+                            ctx.strokeStyle = grad;
+                            ctx.lineWidth = 1.4;
+                            ctx.beginPath();
+                            ctx.moveTo(sh.x, sh.y);
+                            ctx.lineTo(sh.x - sh.vx * 11, sh.y - sh.vy * 11);
+                            ctx.stroke();
+                            if (sh.life <= 0) shooters.splice(j, 1);
+                        }
+                        requestAnimationFrame(draw);
+                    })();
+                }
+            }
+        })();
+
+        var FOS_STORAGE_KEY = 'figure_os_step1_v8';
+        var systemData = {};
+        var isRecordingPanic = false;
+        var currentChosenColor = "#050505";
+        var currentChosenAlpha = 0.5;
+        var activeTabName = "home";
+        var activeTabIndex = 0;
+        var toastTimer = null;
+        var modalConfirmHandler = null;
+        var pendingPfpUrl = "";
+
+        var TAB_TITLES = {
+            home: "Home",
+            appearance: "Look",
+            dock: "Dock",
+            wallpapers: "Wallpapers",
+            system: "System",
+            notifications: "Alerts",
+            privacy: "Privacy",
+            apps: "Apps"
+        };
+
+        var THEME_MAP_TO_FOS = {
+            obsidian: 'obsidian', monochrome: 'obsidian',
+            gold: 'gold', solar: 'gold',
+            moss: 'moss', matrix: 'moss',
+            crimson: 'crimson',
+            sandstone: 'sandstone', nord: 'obsidian', cyber: 'obsidian'
+        };
+
+        var LOCK_MAP_TO_FOS = {
+            sddm: 'sddm', centered: 'sddm',
+            stacked: 'stacked',
+            bento: 'bento', 'left-column': 'bento',
+            minimal: 'minimal', minimalist: 'minimal',
+            classic: 'classic', clean: 'classic'
+        };
+
+        var DEFAULT_FONTS = [
+            "Plus Jakarta Sans", "Inter", "Roboto", "Outfit", "Space Mono", "Press Start 2P",
+            "Montserrat", "Poppins", "Oswald", "Bebas Neue", "Space Grotesk", "Syne"
+        ];
+
+        var cloakMap = {
+            none: { title: "Figure OS", icon: "Videos/Figure.PNG" },
+            google: { title: "Google", icon: "https://www.google.com/favicon.ico" },
+            drive: { title: "My Drive - Google Drive", icon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png" },
+            canvas: { title: "Dashboard", icon: "https://du11hjcvx0uqb.cloudfront.net/br/dist/images/favicon-e10d657a73.ico" },
+            classroom: { title: "Classes", icon: "https://ssl.gstatic.com/classroom/favicon.png" }
+        };
+
+        function readFosState() {
+            try {
+                var raw = localStorage.getItem(FOS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) { return {}; }
+        }
+
+        function writeFosState(patch) {
+            try {
+                var cur = readFosState();
+                Object.keys(patch).forEach(function(k) { cur[k] = patch[k]; });
+                localStorage.setItem(FOS_STORAGE_KEY, JSON.stringify(cur));
+            } catch (e) {}
+        }
+
+        function moveRailIndicator(btn) {
+            var indicator = document.getElementById('rail-indicator');
+            var nav = document.getElementById('rail-nav');
+            if (!indicator || !nav || !btn) return;
+            var top = btn.offsetTop;
+            var h = btn.offsetHeight;
+            indicator.style.height = h + 'px';
+            indicator.style.transform = 'translate3d(-50%, ' + top + 'px, 0)';
+        }
+
+        function initSegThumbs() {
+            document.querySelectorAll('.seg-pill-bar').forEach(function(bar) {
+                if (!bar.querySelector('.seg-thumb')) {
+                    var thumb = document.createElement('div');
+                    thumb.className = 'seg-thumb';
+                    bar.insertBefore(thumb, bar.firstChild);
+                }
+                syncSegThumb(bar, true);
+            });
+        }
+
+        function syncSegThumb(bar, instant) {
+            if (!bar) return;
+            var thumb = bar.querySelector('.seg-thumb');
+            var active = bar.querySelector('.seg-item.active');
+            if (!thumb) return;
+            if (!active || bar.offsetParent === null) {
+                if (!active) thumb.style.opacity = '0';
+                return;
+            }
+            if (instant) thumb.style.transition = 'none';
+            thumb.style.opacity = '1';
+            thumb.style.width = active.offsetWidth + 'px';
+            thumb.style.height = active.offsetHeight + 'px';
+            thumb.style.transform = 'translate3d(' + active.offsetLeft + 'px, ' + active.offsetTop + 'px, 0)';
+            if (instant) {
+                void thumb.offsetWidth;
+                thumb.style.transition = '';
+            }
+        }
+
+        function syncAllVisibleSegThumbs() {
+            document.querySelectorAll('.seg-pill-bar').forEach(function(bar) {
+                syncSegThumb(bar, false);
+            });
+        }
+
+        function showToast(msg) {
+            var pill = document.getElementById('toast-pill');
+            var label = document.getElementById('toast-msg');
+            if (!pill || !label) return;
+            pill.classList.remove('show');
+            void pill.offsetWidth;
+            label.innerText = msg;
+            pill.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() { pill.classList.remove('show'); }, 2000);
+        }
+
+        function openInputModal(opts) {
+            var backdrop = document.getElementById('glass-modal');
+            var titleEl = document.getElementById('glass-modal-title');
+            var inp = document.getElementById('glass-modal-input');
+            var ta = document.getElementById('glass-modal-textarea');
+            var pfpBlock = document.getElementById('modal-pfp-block');
+            var cancelBtn = document.getElementById('glass-modal-cancel');
+            var confirmBtn = document.getElementById('glass-modal-confirm');
+
+            titleEl.innerText = opts.title || 'Edit';
+            pfpBlock.style.display = opts.showPfp ? 'flex' : 'none';
+
+            if (opts.textarea) {
+                inp.style.display = 'none';
+                ta.style.display = 'block';
+                ta.value = opts.value || '';
+                cancelBtn.style.display = 'none';
+                confirmBtn.innerText = 'Done';
+            } else {
+                ta.style.display = 'none';
+                inp.style.display = 'block';
+                inp.value = opts.value || '';
+                inp.placeholder = opts.placeholder || '';
+                cancelBtn.style.display = 'inline-flex';
+                confirmBtn.innerText = opts.confirmLabel || 'Save';
+            }
+
+            modalConfirmHandler = function() {
+                if (opts.textarea) { closeGlassModal(); return; }
+                if (opts.onConfirm) opts.onConfirm(inp.value);
+                closeGlassModal();
+            };
+
+            confirmBtn.onclick = modalConfirmHandler;
+            backdrop.classList.add('open');
+            setTimeout(function() { if (opts.textarea) ta.select(); else { inp.focus(); inp.select(); } }, 70);
+        }
+
+        function closeGlassModal() {
+            var backdrop = document.getElementById('glass-modal');
+            if (backdrop) backdrop.classList.remove('open');
+            modalConfirmHandler = null;
+        }
+
+        function renderModalPfpPreview(name, url) {
+            var box = document.getElementById('modal-pfp-preview');
+            if (!box) return;
+            var initial = ((name || 'U').trim().charAt(0) || 'U').toUpperCase();
+            if (url) box.innerHTML = '<img src="' + url + '" alt="Avatar">';
+            else box.textContent = initial;
+        }
+
+        function handlePfpFile(input) {
+            var file = input.files && input.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                pendingPfpUrl = ev.target.result || '';
+                document.getElementById('modal-pfp-url').value = '';
+                renderModalPfpPreview(document.getElementById('glass-modal-input').value, pendingPfpUrl);
+            };
+            reader.readAsDataURL(file);
+            input.value = '';
+        }
+
+        function previewModalPfpUrl(val) {
+            pendingPfpUrl = (val || '').trim();
+            renderModalPfpPreview(document.getElementById('glass-modal-input').value, pendingPfpUrl);
+        }
+
+        function clearModalPfp() {
+            pendingPfpUrl = '';
+            document.getElementById('modal-pfp-url').value = '';
+            renderModalPfpPreview(document.getElementById('glass-modal-input').value, '');
+        }
+
+        function openProfileModal() {
+            var fos = readFosState();
+            var curName = systemData.userName || localStorage.getItem('figure_user_name') || fos.username || 'User';
+            pendingPfpUrl = systemData.pfpDataUrl || fos.pfpDataUrl || '';
+            var urlInput = document.getElementById('modal-pfp-url');
+            if (urlInput) urlInput.value = pendingPfpUrl.startsWith('data:') ? '' : pendingPfpUrl;
+            renderModalPfpPreview(curName, pendingPfpUrl);
+
+            openInputModal({
+                title: 'Edit Profile',
+                value: curName,
+                placeholder: 'Display name',
+                confirmLabel: 'Save',
+                showPfp: true,
+                onConfirm: function(val) {
+                    var trimmed = (val || '').trim() || curName;
+                    systemData.userName = trimmed;
+                    systemData.pfpDataUrl = pendingPfpUrl;
+                    localStorage.setItem('figure_user_name', trimmed);
+                    writeFosState({ username: trimmed, pfpDataUrl: pendingPfpUrl });
+                    window.parent.postMessage({ type: 'RENAME_USER_PROFILE', name: trimmed, pfpDataUrl: pendingPfpUrl }, '*');
+                    document.getElementById('home-user').innerText = trimmed;
+                    renderAvatars(trimmed, pendingPfpUrl);
+                    showToast('Profile saved');
+                }
+            });
+        }
+
+        function syncSliderTrack(inputEl) {
+            if (!inputEl) return;
+            var min = parseFloat(inputEl.min || 0), max = parseFloat(inputEl.max || 100), val = parseFloat(inputEl.value || 0);
+            var pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+            inputEl.style.setProperty('--pct', Math.max(0, Math.min(100, pct)).toFixed(1) + '%');
+        }
+
+        function syncAllSliders() {
+            document.querySelectorAll('.slider-input').forEach(syncSliderTrack);
+        }
+
+        function hexToRgba(hex, alpha) {
+            var clean = hex.replace('#', '');
+            if (clean.length === 3) clean = clean.split('').map(function(c) { return c + c; }).join('');
+            var r = parseInt(clean.substring(0, 2), 16) || 10, g = parseInt(clean.substring(2, 4), 16) || 12, b = parseInt(clean.substring(4, 6), 16) || 16;
+            return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+        }
+
+        function setTab(tabName, elem) {
+            var navBtn = elem || document.querySelector('.rail-btn[data-tab="' + tabName + '"]');
+            var newIndex = navBtn ? parseInt(navBtn.getAttribute('data-idx') || '0', 10) : activeTabIndex;
+            var goingDown = newIndex >= activeTabIndex;
+
+            document.querySelectorAll('.rail-btn').forEach(function(btn) { btn.classList.remove('active'); });
+            if (navBtn) {
+                navBtn.classList.add('active');
+                moveRailIndicator(navBtn);
+            }
+
+            var prevActive = document.querySelector('.tab-view.active');
+            var nextTarget = document.getElementById('tab-' + tabName);
+
+            if (prevActive && prevActive !== nextTarget) {
+                prevActive.classList.remove('active');
+                prevActive.classList.add(goingDown ? 'exiting-up' : 'exiting-down');
+                setTimeout(function(el) {
+                    if (!el.classList.contains('active')) {
+                        el.classList.add('hidden-tab');
+                        el.classList.remove('exiting-up', 'exiting-down');
+                    }
+                }.bind(null, prevActive), 280);
+            }
+
+            if (nextTarget) {
+                nextTarget.classList.remove('hidden-tab', 'exiting-up', 'exiting-down');
+                nextTarget.style.transform = goingDown ? 'translateY(14px)' : 'translateY(-14px)';
+                nextTarget.style.opacity = '0';
+                void nextTarget.offsetWidth;
+                nextTarget.style.transform = '';
+                nextTarget.style.opacity = '';
+                nextTarget.classList.add('active');
+            }
+
+            activeTabName = tabName;
+            activeTabIndex = newIndex;
+
+            var titleEl = document.getElementById('stage-title');
+            if (titleEl && titleEl.innerText !== (TAB_TITLES[tabName] || 'Settings')) {
+                titleEl.classList.add('swapping');
+                setTimeout(function() {
+                    titleEl.innerText = TAB_TITLES[tabName] || 'Settings';
+                    titleEl.classList.remove('swapping');
+                }, 130);
+            }
+
+            var content = document.getElementById('settings-content');
+            if (content) content.scrollTop = 0;
+
+            requestAnimationFrame(function() {
+                if (nextTarget) {
+                    nextTarget.querySelectorAll('.seg-pill-bar').forEach(function(bar) { syncSegThumb(bar, true); });
+                }
+            });
+        }
+
+        function clearSearch() {
+            var inp = document.getElementById('side-search');
+            if (inp) { inp.value = ''; filterTabs(''); inp.focus(); }
+        }
+
+        function filterTabs(query) {
+            var str = (query || '').trim().toLowerCase();
+            var clearBtn = document.getElementById('search-clear-btn');
+            if (clearBtn) clearBtn.classList.toggle('visible', str.length > 0);
+
+            if (!str) {
+                setTab(activeTabName);
+                return;
+            }
+
+            var resultsList = document.getElementById('search-results-list');
+            var titleEl = document.getElementById('stage-title');
+            if (titleEl) titleEl.innerText = 'Results';
+            var matches = [];
+
+            document.querySelectorAll('.tab-view').forEach(function(tabEl) {
+                var tabId = tabEl.id.replace('tab-', '');
+                if (!tabId || tabId === 'search-results') return;
+                var tabTitle = TAB_TITLES[tabId] || tabId;
+                tabEl.querySelectorAll('[data-search-title]').forEach(function(card) {
+                    var label = card.getAttribute('data-search-title') || '';
+                    var blob = (label + ' ' + card.innerText + ' ' + tabTitle).toLowerCase();
+                    if (blob.includes(str)) {
+                        matches.push({ tabId: tabId, tabTitle: tabTitle, title: label, targetCard: card });
+                    }
+                });
+            });
+
+            document.querySelectorAll('.tab-view').forEach(function(v) {
+                if (v.id !== 'tab-search-results') { v.classList.remove('active'); v.classList.add('hidden-tab'); }
+            });
+            var searchTab = document.getElementById('tab-search-results');
+            searchTab.classList.remove('hidden-tab');
+            void searchTab.offsetWidth;
+            searchTab.classList.add('active');
+
+            if (resultsList) {
+                resultsList.innerHTML = '';
+                if (matches.length === 0) {
+                    resultsList.innerHTML = '<div class="empty-state">No matches</div>';
+                    return;
+                }
+                matches.forEach(function(m) {
+                    var row = document.createElement('div');
+                    row.className = 'search-result-card';
+                    row.innerHTML = '<strong style="font-size:13.5px;font-weight:700;"></strong><span class="search-tab-tag"></span>';
+                    row.querySelector('strong').innerText = m.title;
+                    row.querySelector('.search-tab-tag').innerText = m.tabTitle;
+                    row.addEventListener('click', function() {
+                        var inp = document.getElementById('side-search');
+                        if (inp) inp.value = '';
+                        if (clearBtn) clearBtn.classList.remove('visible');
+                        setTab(m.tabId);
+                        if (m.targetCard) {
+                            setTimeout(function() {
+                                m.targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                m.targetCard.classList.remove('search-pulse');
+                                void m.targetCard.offsetWidth;
+                                m.targetCard.classList.add('search-pulse');
+                            }, 120);
+                        }
+                    });
+                    resultsList.appendChild(row);
+                });
+            }
+        }
+
+        function sendSys(key, val) {
+            window.parent.postMessage({ type: 'UPDATE_SYS_CONFIG', key: key, value: val }, '*');
+            try {
+                var rawCfg = localStorage.getItem('figure_sys_config');
+                var conf = rawCfg ? JSON.parse(rawCfg) : {};
+                conf[key] = val;
+                localStorage.setItem('figure_sys_config', JSON.stringify(conf));
+            } catch (e) {}
+        }
+
+        function renderAvatars(usr, pfpUrl) {
+            var rail = document.getElementById('rail-avatar');
+            var home = document.getElementById('home-avatar');
+            var initial = ((usr || 'U').trim().charAt(0) || 'U').toUpperCase();
+            [rail, home].forEach(function(el) {
+                if (!el) return;
+                if (pfpUrl) el.innerHTML = '<img src="' + pfpUrl + '" alt="Avatar">';
+                else el.textContent = initial;
+            });
+        }
+
+        function editPC() {
+            var cur = systemData.pcName || localStorage.getItem('figure_pc_name') || 'Figure PC';
+            openInputModal({
+                title: 'Rename Device',
+                value: cur,
+                placeholder: 'Device name',
+                confirmLabel: 'Save',
+                showPfp: false,
+                onConfirm: function(val) {
+                    var trimmed = (val || '').trim();
+                    if (!trimmed) return;
+                    systemData.pcName = trimmed;
+                    document.getElementById('home-pc').innerText = trimmed;
+                    localStorage.setItem('figure_pc_name', trimmed);
+                    sendSys('pcName', trimmed);
+                    showToast('Device renamed');
+                }
+            });
+        }
+
+        function setClockFormat(is24h) {
+            writeFosState({ use24h: is24h });
+            sendSys('use24h', is24h);
+            var btn12 = document.getElementById('btn-clock-12h');
+            var btn24 = document.getElementById('btn-clock-24h');
+            btn12.classList.toggle('active', !is24h);
+            btn24.classList.toggle('active', is24h);
+            syncSegThumb(btn12.parentElement, false);
+            showToast(is24h ? 'Military 24H' : 'Normal 12H');
+        }
+
+        function setThemeMode(themeId) {
+            var fosTheme = THEME_MAP_TO_FOS[themeId] || 'obsidian';
+            document.body.setAttribute('data-theme', fosTheme);
+            document.querySelectorAll('.theme-clock-card').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-theme') === fosTheme);
+            });
+            writeFosState({ theme: fosTheme });
+            sendSys('themeId', fosTheme);
+            showToast('Theme applied');
+        }
+
+        function updateThemeExclusions() {
+            var exclusions = {
+                text: !document.getElementById('chk-theme-text').checked,
+                dock: !document.getElementById('chk-theme-dock').checked,
+                accents: !document.getElementById('chk-theme-accents').checked
+            };
+            sendSys('themeExclude', exclusions);
+        }
+
+        function setDockTexture(textureKey, elem) {
+            var bar = document.getElementById('dock-texture-row');
+            bar.querySelectorAll('.seg-item').forEach(function(b) { b.classList.remove('active'); });
+            if (elem) elem.classList.add('active');
+            syncSegThumb(bar, false);
+            sendSys('dockTexture', textureKey);
+        }
+
+        function toggleSidebarFromSettings(show) {
+            sendSys('hideSidebar', !show);
+        }
+
+        function loadGoogleFontPreview(fontName) {
+            var linkId = 'preview-font-' + fontName.replace(/\s+/g, '-').toLowerCase();
+            if (!document.getElementById(linkId)) {
+                var singleWeights = ["Press Start 2P", "Bebas Neue"];
+                var weights = singleWeights.indexOf(fontName) !== -1 ? "wght@400" : "wght@400;600;700";
+                var link = document.createElement('link');
+                link.id = linkId;
+                link.rel = 'stylesheet';
+                link.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(fontName.replace(/\s+/g, '+')) + ':' + weights + '&display=swap';
+                document.head.appendChild(link);
+            }
+        }
+
+        function handleFontSearch(query) {
+            var q = (query || '').trim().toLowerCase();
+            var container = document.getElementById('font-results-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            var list = q ? DEFAULT_FONTS.filter(function(f) { return f.toLowerCase().includes(q); }) : DEFAULT_FONTS;
+            if (q && list.length === 0) list = [query.trim()];
+
+            list.forEach(function(fontName) {
+                loadGoogleFontPreview(fontName);
+                var isCurrent = (systemData.sysConfig && systemData.sysConfig.sysFont === fontName);
+                var tile = document.createElement('div');
+                tile.className = 'font-tile' + (isCurrent ? ' active' : '');
+                tile.onclick = function() { selectFontFromCard(fontName); };
+                tile.innerHTML = '<span class="font-tile-name"></span><span class="font-tile-aa">Aa</span>';
+                var n = tile.querySelector('.font-tile-name');
+                n.style.fontFamily = "'" + fontName + "', sans-serif";
+                tile.querySelector('.font-tile-aa').style.fontFamily = "'" + fontName + "', sans-serif";
+                n.innerText = fontName;
+                container.appendChild(tile);
+            });
+        }
+
+        function selectFontFromCard(fontName) {
+            if (!systemData.sysConfig) systemData.sysConfig = {};
+            systemData.sysConfig.sysFont = fontName;
+            sendSys('sysFont', fontName);
+            loadGoogleFontPreview(fontName);
+            handleFontSearch(document.getElementById('font-search-input').value);
+            showToast(fontName);
+        }
+
+        function applyCustomFontDirect() {
+            var val = (document.getElementById('font-search-input').value || '').trim();
+            if (val) selectFontFromCard(val);
+        }
+
+        function toggleWinTaskbar(isTaskbar) {
+            sendSys('windowsTaskbarMode', isTaskbar);
+            var orientRow = document.getElementById('dock-orient-row');
+            if (orientRow) orientRow.classList.toggle('disabled-row', isTaskbar);
+        }
+
+        function setDockMaterial(matKey, elem) {
+            var bar = document.getElementById('dock-mat-row');
+            bar.querySelectorAll('.seg-item').forEach(function(b) { b.classList.remove('active'); });
+            if (elem) elem.classList.add('active');
+            syncSegThumb(bar, false);
+            sendSys('barDesign', matKey);
+
+            var range = document.getElementById('dock-opacity-range'), valLabel = document.getElementById('val-dock-opacity');
+            if (matKey === 'solid') {
+                if (range) { range.value = 100; syncSliderTrack(range); }
+                if (valLabel) valLabel.innerText = "100%";
+                currentChosenAlpha = 1.0; commitDockTransparency(100);
+            } else if (matKey === 'glass') {
+                if (range) { range.value = 50; syncSliderTrack(range); }
+                if (valLabel) valLabel.innerText = "50%";
+                currentChosenAlpha = 0.5; commitDockTransparency(50);
+            }
+        }
+
+        function setDockTransparency(pct) {
+            currentChosenAlpha = pct / 100;
+            syncSliderTrack(document.getElementById('dock-opacity-range'));
+            document.getElementById('val-dock-opacity').innerText = pct + '%';
+            try {
+                var dc = window.parent.document.getElementById('dock-container');
+                if (dc) dc.style.backgroundColor = hexToRgba(currentChosenColor, currentChosenAlpha);
+            } catch (e) {}
+        }
+
+        function commitDockTransparency(pct) {
+            currentChosenAlpha = pct / 100;
+            localStorage.setItem('figure_dock_alpha_pref', currentChosenAlpha);
+            sendSys('dockAlpha', currentChosenAlpha);
+        }
+
+        function setDockCustomColor(colorHex) {
+            currentChosenColor = colorHex;
+            var sw = document.getElementById('dock-color-swatch'), hx = document.getElementById('dock-color-hex');
+            if (sw) sw.style.background = colorHex;
+            if (hx) hx.innerText = colorHex.toUpperCase();
+            try {
+                var dc = window.parent.document.getElementById('dock-container');
+                if (dc) dc.style.backgroundColor = hexToRgba(currentChosenColor, currentChosenAlpha);
+            } catch (e) {}
+        }
+
+        function commitDockCustomColor(colorHex) {
+            currentChosenColor = colorHex;
+            localStorage.setItem('figure_dock_color_pref', currentChosenColor);
+            sendSys('dockColor', currentChosenColor);
+        }
+
+        function resetDockColor() {
+            currentChosenColor = "#050505";
+            var picker = document.getElementById('dock-color-picker');
+            if (picker) picker.value = "#050505";
+            setDockCustomColor("#050505");
+            commitDockCustomColor("#050505");
+            setDockTransparency(50);
+            var range = document.getElementById('dock-opacity-range');
+            if (range) { range.value = 50; syncSliderTrack(range); }
+            commitDockTransparency(50);
+            showToast('Dock reset');
+        }
+
+        function applyDockBgImage() {
+            var input = document.getElementById('dock-bg-url');
+            var url = input.value.trim();
+            localStorage.setItem('figure_dock_bg_pref', url);
+            sendSys('dockBgUrl', url);
+            input.value = '';
+            showToast(url ? 'Dock image applied' : 'Dock image cleared');
+        }
+
+        function setDockPos(posKey, elem) {
+            var bar = document.getElementById('dock-orient-row');
+            bar.querySelectorAll('.seg-item').forEach(function(b) { b.classList.remove('active'); });
+            if (elem) elem.classList.add('active');
+            syncSegThumb(bar, false);
+            sendSys('barOrient', posKey);
+        }
+
+        function toggleUnpinnedApps(show) {
+            sendSys('showRecentDockApps', show);
+        }
+
+        function setLock(lockKey) {
+            var mapped = LOCK_MAP_TO_FOS[lockKey] || 'sddm';
+            document.querySelectorAll('#lock-layout-grid .layout-wire-card').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-val') === mapped);
+            });
+            writeFosState({ lockMode: mapped });
+            sendSys('lockLayout', mapped);
+            showToast('Layout updated');
+        }
+
+        function setDayPos(posKey, elem) {
+            var bar = document.getElementById('day-pos-bar');
+            bar.querySelectorAll('.seg-item').forEach(function(b) { b.classList.remove('active'); });
+            if (elem) elem.classList.add('active');
+            syncSegThumb(bar, false);
+            sendSys('dayHeaderPos', posKey);
+
+            var posXInput = document.getElementById('day-offset-x'), valX = document.getElementById('val-day-x');
+            if (posKey === 'left' && posXInput) { posXInput.value = 15; syncSliderTrack(posXInput); valX.innerText = "15%"; commitDayHeaderX(15); }
+            else if (posKey === 'center' && posXInput) { posXInput.value = 50; syncSliderTrack(posXInput); valX.innerText = "50%"; commitDayHeaderX(50); }
+            else if (posKey === 'right' && posXInput) { posXInput.value = 85; syncSliderTrack(posXInput); valX.innerText = "85%"; commitDayHeaderX(85); }
+        }
+
+        function adjustDayHeaderX(pct) {
+            syncSliderTrack(document.getElementById('day-offset-x'));
+            document.getElementById('val-day-x').innerText = pct + '%';
+            try {
+                var hud = window.parent.document.getElementById('hud-top');
+                if (hud) { hud.style.left = pct + '%'; hud.style.transform = 'translateX(-50%)'; hud.style.right = 'auto'; }
+            } catch (e) {}
+        }
+
+        function commitDayHeaderX(pct) {
+            localStorage.setItem('figure_day_x', pct);
+            sendSys('dayHeaderX', pct);
+        }
+
+        function adjustDayHeaderY(px) {
+            syncSliderTrack(document.getElementById('day-offset-y'));
+            document.getElementById('val-day-y').innerText = px + 'px';
+            try {
+                var hud = window.parent.document.getElementById('hud-top');
+                if (hud) hud.style.top = px + 'px';
+            } catch (e) {}
+        }
+
+        function commitDayHeaderY(px) {
+            localStorage.setItem('figure_day_y', px);
+            sendSys('dayHeaderY', px);
+        }
+
+        function togglePerformanceMode(val) {
+            sendSys('performanceMode', val);
+            if (!val) {
+                sendSys('interactiveBg', 'none');
+                var bar = document.getElementById('bgfx-bar');
+                bar.querySelectorAll('.seg-item').forEach(function(b) {
+                    b.classList.toggle('active', b.getAttribute('data-bgfx') === 'none');
+                });
+                syncSegThumb(bar, false);
+            }
+            updatePerfContainersVisibility(val);
+        }
+
+        function updatePerfContainersVisibility(isPerf) {
+            document.querySelectorAll('.perf-mode-container').forEach(function(el) {
+                el.style.opacity = isPerf ? '1' : '0.42';
+                el.style.pointerEvents = isPerf ? 'auto' : 'none';
+            });
+        }
+
+        function setInteractiveBg(bgKey, elem) {
+            var bar = document.getElementById('bgfx-bar');
+            bar.querySelectorAll('.seg-item').forEach(function(b) { b.classList.remove('active'); });
+            if (elem) elem.classList.add('active');
+            syncSegThumb(bar, false);
+            sendSys('interactiveBg', bgKey);
+        }
+
+        function applyGradientWp(cssGradient, name) {
+            window.parent.postMessage({
+                type: 'CHANGE_WALLPAPER',
+                wallpaperObj: { id: 'grad_' + Date.now(), name: name, url: 'Videos/default.mp4', locked: false },
+                target: 'both'
+            }, '*');
+            var styleRule = '#bg-video, #lock-video { display: none !important; } #bg-img, #lock-img { display: none !important; } body { background: ' + cssGradient + ' !important; }';
+            window.parent.postMessage({ type: 'CHANGE_CSS', css: styleRule }, '*');
+            showToast(name + ' applied');
+        }
+
+        function applyCustomWp() {
+            var input = document.getElementById('custom-wp');
+            var url = input.value.trim();
+            if (!url) return;
+            window.parent.postMessage({ type: 'OPEN_WALLPAPER_TARGET_MODAL', wallpaperUrl: url, wallpaperName: 'Custom Wallpaper' }, '*');
+            input.value = '';
+        }
+
+        function setWp(key) {
+            window.parent.postMessage({ type: 'OPEN_WALLPAPER_TARGET_MODAL', wallpaperKey: key }, '*');
+        }
+
+        function setAutoLock(val, elem) {
+            var bar = document.getElementById('autolock-bar');
+            bar.querySelectorAll('.seg-item').forEach(function(b) { b.classList.remove('active'); });
+            if (elem) elem.classList.add('active');
+            syncSegThumb(bar, false);
+            sendSys('idleLock', val !== 'off');
+            if (val !== 'off') sendSys('idleLockDuration', val);
+        }
+
+        function exportFullSave() {
+            window.parent.postMessage({ type: 'EXPORT_FULL_SAVE' }, '*');
+            showToast('Exporting backup');
+        }
+
+        function copyBackupToClipboard() {
+            try {
+                var dump = {
+                    version: "3.2.0",
+                    date: new Date().toISOString(),
+                    sysConfig: JSON.parse(localStorage.getItem('figure_sys_config') || '{}'),
+                    thirdPartyApps: JSON.parse(localStorage.getItem('figure_3rd_party_apps') || '{}'),
+                    dockOrder: JSON.parse(localStorage.getItem('figure_dock_order') || '[]'),
+                    desktopLayout: JSON.parse(localStorage.getItem('figure_desktop_layout') || '[]'),
+                    mutedApps: JSON.parse(localStorage.getItem('figure_muted_apps') || '{}'),
+                    customWallpapers: JSON.parse(localStorage.getItem('figure_custom_wallpapers') || '{}'),
+                    customWidgets: JSON.parse(localStorage.getItem('figure_custom_widgets') || '{"desktop":[],"lock":[],"dock":null}'),
+                    userName: localStorage.getItem('figure_user_name') || 'User',
+                    pcName: localStorage.getItem('figure_pc_name') || 'Figure PC',
+                    fosSetupState: JSON.parse(localStorage.getItem(FOS_STORAGE_KEY) || 'null')
+                };
+                var text = JSON.stringify(dump, null, 2);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(function() { showToast('Copied to clipboard'); })
+                        .catch(function() { openInputModal({ title: 'Backup JSON', textarea: true, value: text, showPfp: false }); });
+                } else {
+                    openInputModal({ title: 'Backup JSON', textarea: true, value: text, showPfp: false });
+                }
+            } catch (e) {}
+        }
+
+        function triggerImportFileInput() {
+            var f = document.getElementById('backup-file-input');
+            if (f) f.click();
+        }
+
+        function handleBackupFileChosen(input) {
+            var file = input.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                window.parent.postMessage({ type: 'IMPORT_FULL_SAVE', data: e.target.result }, '*');
+                showToast('Restoring backup');
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        function toggleMute(appId) {
+            window.parent.postMessage({ type: 'TOGGLE_APP_MUTE', appId: appId }, '*');
+        }
+
+        function setCloak(cloakKey, elem) {
+            var bar = document.getElementById('cloak-bar');
+            bar.querySelectorAll('.seg-item').forEach(function(b) { b.classList.remove('active'); });
+            if (elem) elem.classList.add('active');
+            syncSegThumb(bar, false);
+            var item = cloakMap[cloakKey] || cloakMap.none;
+            document.title = item.title;
+            var iconTag = document.querySelector("link[rel*='icon']");
+            if (!iconTag) { iconTag = document.createElement('link'); iconTag.rel = 'shortcut icon'; document.head.appendChild(iconTag); }
+            iconTag.href = item.icon;
+            try {
+                window.top.document.title = item.title;
+                var topIcon = window.top.document.querySelector("link[rel*='icon']");
+                if (topIcon) topIcon.href = item.icon;
+            } catch (err) {}
+            sendSys('cloak', cloakKey);
+            showToast('Tab updated');
+        }
+
+        function recordPanicKey() {
+            var btn = document.getElementById('panic-btn');
+            isRecordingPanic = true;
+            btn.innerText = '...';
+            btn.classList.add('accent');
+        }
+
+        document.addEventListener('keydown', function(e) {
+            var modal = document.getElementById('glass-modal');
+            if (modal && modal.classList.contains('open')) {
+                if (e.key === 'Escape') { closeGlassModal(); return; }
+                if (e.key === 'Enter' && modalConfirmHandler) { e.preventDefault(); modalConfirmHandler(); return; }
+            }
+            if (isRecordingPanic) {
+                e.preventDefault();
+                isRecordingPanic = false;
+                var btn = document.getElementById('panic-btn');
+                btn.classList.remove('accent');
+                btn.innerText = e.key === ' ' ? 'Space' : e.key;
+                sendSys('panicKey', e.key);
+                showToast('Panic key updated');
+            }
+        });
+
+        function launchApp(id) {
+            try { if (window.parent.toggleApp) window.parent.toggleApp(id); } catch (e) {}
+        }
+
+        function clearAppCacheFromSettings(id) {
+            if (window.parent.Hubertopenappcachemodal) window.parent.Hubertopenappcachemodal(id);
+        }
+
+        function deleteApp(id) {
+            window.parent.postMessage({ type: 'DELETE_APP', appId: id }, '*');
+        }
+
+        function updateFromState(state) {
+            if (!state) return;
+            systemData = state;
+            var cfg = state.sysConfig || {};
+            var fos = readFosState();
+
+            var pc = state.pcName || 'Figure PC';
+            var usr = state.userName || fos.username || 'User';
+            document.getElementById('home-pc').innerText = pc;
+            document.getElementById('home-user').innerText = usr;
+            renderAvatars(usr, state.pfpDataUrl || fos.pfpDataUrl);
+
+            var use24h = (typeof cfg.use24h === 'boolean') ? cfg.use24h : Boolean(fos.use24h);
+            document.getElementById('btn-clock-12h').classList.toggle('active', !use24h);
+            document.getElementById('btn-clock-24h').classList.toggle('active', use24h);
+
+            document.getElementById('chk-bg-pause').checked = cfg.optBg || false;
+            document.getElementById('chk-fast-boot').checked = cfg.shortBoot || false;
+            document.getElementById('chk-leave').checked = cfg.redirectConfirm || false;
+            document.getElementById('chk-win-taskbar').checked = cfg.windowsTaskbarMode || false;
+            document.getElementById('chk-unpinned-apps').checked = cfg.showRecentDockApps || false;
+            document.getElementById('chk-perf-mode').checked = cfg.performanceMode || false;
+            document.getElementById('chk-show-sidebar').checked = !cfg.hideSidebar;
+
+            updatePerfContainersVisibility(cfg.performanceMode || false);
+            document.getElementById('dock-orient-row').classList.toggle('disabled-row', cfg.windowsTaskbarMode || false);
+
+            var pBtn = document.getElementById('panic-btn');
+            if (pBtn && !isRecordingPanic) pBtn.innerText = cfg.panicKey || '`';
+
+            var curTheme = THEME_MAP_TO_FOS[cfg.themeId || fos.theme || 'obsidian'] || 'obsidian';
+            document.body.setAttribute('data-theme', curTheme);
+            document.querySelectorAll('.theme-clock-card').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-theme') === curTheme);
+            });
+
+            var ex = cfg.themeExclude || { text: false, dock: false, accents: false };
+            document.getElementById('chk-theme-text').checked = !ex.text;
+            document.getElementById('chk-theme-dock').checked = !ex.dock;
+            document.getElementById('chk-theme-accents').checked = !ex.accents;
+
+            var curTexture = cfg.dockTexture || 'none';
+            document.querySelectorAll('#dock-texture-row .seg-item').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-texture') === curTexture);
+            });
+
+            handleFontSearch(document.getElementById('font-search-input').value);
+
+            var curDockMat = cfg.barDesign || 'glass';
+            document.querySelectorAll('#dock-mat-row .seg-item').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-val') === curDockMat);
+            });
+
+            var curDockPos = cfg.barOrient || 'bottom';
+            document.querySelectorAll('#dock-orient-row .seg-item').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-val') === curDockPos);
+            });
+
+            var curLock = LOCK_MAP_TO_FOS[cfg.lockLayout || fos.lockMode || 'sddm'] || 'sddm';
+            document.querySelectorAll('#lock-layout-grid .layout-wire-card').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-val') === curLock);
+            });
+
+            var curDay = cfg.dayHeaderPos || 'center';
+            document.querySelectorAll('#day-pos-bar .seg-item').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-val') === curDay);
+            });
+
+            var curFx = cfg.interactiveBg || 'none';
+            document.querySelectorAll('#bgfx-bar .seg-item').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-bgfx') === curFx);
+            });
+
+            var curCloak = cfg.cloak || 'none';
+            document.querySelectorAll('#cloak-bar .seg-item').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-cloak') === curCloak);
+            });
+
+            var lockDur = cfg.idleLockDuration || 60;
+            document.querySelectorAll('#autolock-bar .seg-item').forEach(function(b) {
+                if (cfg.idleLock) b.classList.toggle('active', b.getAttribute('data-locktime') == lockDur);
+                else b.classList.toggle('active', b.getAttribute('data-locktime') === 'off');
+            });
+
+            var homeGrid = document.getElementById('home-wp-grid'), mainGrid = document.getElementById('main-wp-grid');
+            if (state.wallpaperRegistry) {
+                var homeH = '', mainH = '', count = 0;
+                var curHomeWp = cfg.homeWallpaper || 'Default';
+                var curLockWp = cfg.lockWallpaper || 'green';
+                for (var k in state.wallpaperRegistry) {
+                    var w = state.wallpaperRegistry[k];
+                    var isV = w.url && w.url.match(/\.(mp4|webm)$/i);
+                    var isHome = (curHomeWp === k);
+                    var isLock = (curLockWp === k);
+                    var active = (isHome || isLock) ? 'active' : '';
+                    var roleTag = (isHome && isLock) ? 'Desktop · Lock' : (isHome ? 'Desktop' : (isLock ? 'Lock' : (isV ? 'Live' : 'Image')));
+                    var card = '<div class="wp-card ' + active + '" onclick="setWp(\'' + k + '\')"><span class="wp-title">' + w.name + '</span><span class="wp-type">' + roleTag + '</span></div>';
+                    if (count < 4) { homeH += card; count++; }
+                    mainH += card;
+                }
+                if (homeGrid) homeGrid.innerHTML = homeH;
+                if (mainGrid) mainGrid.innerHTML = mainH;
+            } else {
+                if (homeGrid && !homeGrid.innerHTML) homeGrid.innerHTML = '<div class="empty-state">Synced when connected to Figure OS</div>';
+                if (mainGrid && !mainGrid.innerHTML) mainGrid.innerHTML = '<div class="empty-state">Synced when connected to Figure OS</div>';
+            }
+
+            var alertContainer = document.getElementById('alerts-list');
+            if (alertContainer) {
+                if (state.apps && Object.keys(state.apps).length > 0) {
+                    var html = '', muted = state.mutedApps || {};
+                    for (var id in state.apps) {
+                        if (id === 'settings' || id === 'figure-cloud' || id === 'figurex') continue;
+                        var a = state.apps[id], isM = Boolean(muted[id]);
+                        html +=
+                            '<div class="app-tile">' +
+                                '<div class="app-meta"><img src="' + a.icon + '"><strong>' + a.title + '</strong></div>' +
+                                '<label class="switch"><input type="checkbox" ' + (isM ? '' : 'checked') + ' onchange="toggleMute(\'' + id + '\')"><span class="slider-toggle"></span></label>' +
+                            '</div>';
+                    }
+                    alertContainer.innerHTML = html || '<div class="empty-state">No apps</div>';
+                } else {
+                    alertContainer.innerHTML = '<div class="empty-state">No apps synced</div>';
+                }
+            }
+
+            var appContainer = document.getElementById('apps-list');
+            if (appContainer) {
+                if (state.apps && Object.keys(state.apps).length > 0) {
+                    var aHtml = '';
+                    for (var aid in state.apps) {
+                        if (aid === 'figure-cloud' || aid === 'figurex') continue;
+                        var appObj = state.apps[aid];
+                        aHtml +=
+                            '<div class="app-tile">' +
+                                '<div class="app-meta"><img src="' + appObj.icon + '"><strong>' + appObj.title + '</strong></div>' +
+                                '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+                                    '<button type="button" class="pill-btn" style="height:28px;padding:0 11px;font-size:11px;" onclick="launchApp(\'' + aid + '\')">Open</button>' +
+                                    '<button type="button" class="pill-btn" style="height:28px;padding:0 11px;font-size:11px;" onclick="clearAppCacheFromSettings(\'' + aid + '\')">Clear</button>' +
+                                    (appObj.Detelable !== false ? '<button type="button" class="pill-btn danger" style="height:28px;padding:0 11px;font-size:11px;" onclick="deleteApp(\'' + aid + '\')">Remove</button>' : '') +
+                                '</div>' +
+                            '</div>';
+                    }
+                    appContainer.innerHTML = aHtml || '<div class="empty-state">No installed apps</div>';
+                } else {
+                    appContainer.innerHTML = '<div class="empty-state">No apps synced</div>';
+                }
+            }
+
+            syncAllSliders();
+            syncAllVisibleSegThumbs();
+        }
+
+        window.addEventListener('message', function(e) {
+            if (!e.data) return;
+            if (e.data.type === 'SYS_STATE_RESPONSE' || e.data.type === 'SYS_STATE_SYNC') updateFromState(e.data.data);
+            if (e.data.type === 'OPEN_SETTINGS_TAB' && e.data.tab) setTab(e.data.tab);
+        });
+
+        window.addEventListener('resize', function() {
+            var activeRail = document.querySelector('.rail-btn.active');
+            if (activeRail) moveRailIndicator(activeRail);
+            syncAllVisibleSegThumbs();
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initSegThumbs();
+            handleFontSearch('');
+            var initialBtn = document.querySelector('.rail-btn.active');
+            if (initialBtn) moveRailIndicator(initialBtn);
+            window.parent.postMessage({ type: 'GET_SYS_STATE' }, '*');
+
+            var pendingTab = null;
+            try {
+                pendingTab = localStorage.getItem('figure_settings_open_tab');
+                if (pendingTab) localStorage.removeItem('figure_settings_open_tab');
+            } catch (e) {}
+            if (pendingTab) setTab(pendingTab);
+
+            var savedColor = localStorage.getItem('figure_dock_color_pref');
+            var savedAlpha = localStorage.getItem('figure_dock_alpha_pref');
+            var savedDayX = localStorage.getItem('figure_day_x');
+            var savedDayY = localStorage.getItem('figure_day_y');
+
+            if (savedColor) {
+                currentChosenColor = savedColor;
+                document.getElementById('dock-color-picker').value = savedColor;
+                document.getElementById('dock-color-swatch').style.background = savedColor;
+                document.getElementById('dock-color-hex').innerText = savedColor.toUpperCase();
+            }
+            if (savedAlpha !== null && savedAlpha !== undefined) {
+                currentChosenAlpha = parseFloat(savedAlpha);
+                document.getElementById('dock-opacity-range').value = Math.round(currentChosenAlpha * 100);
+                document.getElementById('val-dock-opacity').innerText = Math.round(currentChosenAlpha * 100) + '%';
+            }
+            if (savedDayX) {
+                document.getElementById('day-offset-x').value = savedDayX;
+                document.getElementById('val-day-x').innerText = savedDayX + '%';
+            }
+            if (savedDayY) {
+                document.getElementById('day-offset-y').value = savedDayY;
+                document.getElementById('val-day-y').innerText = savedDayY + 'px';
+            }
+
+            try {
+                var localCfg = JSON.parse(localStorage.getItem('figure_sys_config') || '{}');
+                var fos = readFosState();
+                updateFromState({
+                    userName: localStorage.getItem('figure_user_name') || fos.username || 'User',
+                    pcName: localStorage.getItem('figure_pc_name') || 'Figure PC',
+                    pfpDataUrl: fos.pfpDataUrl || '',
+                    sysConfig: localCfg
+                });
+            } catch (err) {
+                syncAllSliders();
+                syncAllVisibleSegThumbs();
+            }
+        });
+    </script>
+</body>
+</html>

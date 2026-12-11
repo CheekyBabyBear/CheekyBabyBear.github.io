@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Figure OS — Setup</title>
+    <link rel="icon" type="image/png" href="Videos/Figure.PNG">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-base: #050507;
+            --surface-card: rgba(255, 255, 255, 0.055);
+            --surface-card-hover: rgba(255, 255, 255, 0.1);
+            --surface-input: rgba(255, 255, 255, 0.065);
+            --surface-input-focus: rgba(255, 255, 255, 0.11);
+            --text-primary: #f5f5f7;
+            --text-secondary: #a6a6b0;
+            --text-muted: #6e6e78;
+            --theme-primary: #ffffff;
+            --theme-secondary: #82828c;
+            --theme-contrast: #09090b;
+            --theme-glass: rgba(14, 14, 18, 0.58);
+            --warn: #d49b54;
+            --danger: #d4656a;
+            --ok: #6dc486;
+            --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+            --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-display: 'Inter', 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        [data-theme="obsidian"] { --theme-primary: #ffffff; --theme-secondary: #82828c; --theme-contrast: #09090b; }
+        [data-theme="gold"] { --theme-primary: #f7efe4; --theme-secondary: #dfb065; --theme-contrast: #140f08; }
+        [data-theme="moss"] { --theme-primary: #eaf4ec; --theme-secondary: #7cb98f; --theme-contrast: #08120b; }
+        [data-theme="crimson"] { --theme-primary: #faecee; --theme-secondary: #d4626b; --theme-contrast: #16080a; }
+        [data-theme="sandstone"] { --theme-primary: #f7f0e9; --theme-secondary: #d68562; --theme-contrast: #160d09; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+        input, button { font-family: inherit; }
+        input { user-select: text; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-base); color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+        .bg-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #050507; }
+        #ambient-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: filter 0.55s var(--ease-smooth), transform 0.65s var(--ease-smooth); }
+
+        .view-stage { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; opacity: 1; pointer-events: auto; }
+
+        .setup-card { width: 534px; max-width: 93vw; max-height: 94vh; background: var(--theme-glass); backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%); border-radius: 30px; padding: 24px 30px 26px; box-shadow: 0 42px 120px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.06); display: flex; flex-direction: column; position: relative; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; transition: width 0.68s var(--ease-expo), padding 0.55s var(--ease-expo); }
+        .setup-card::-webkit-scrollbar { display: none; }
+        .setup-card.intro-compact { width: 356px; height: 184px; padding: 26px 28px; justify-content: center; align-items: center; overflow: hidden; }
+        .setup-intro-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; width: 100%; cursor: pointer; transition: opacity 0.32s ease, transform 0.38s var(--ease-expo); }
+        .setup-intro-stage.fading-out { opacity: 0; transform: scale(0.96); }
+        .setup-intro-stage.gone { display: none; }
+        .intro-logo-wrap { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: var(--theme-primary); opacity: 0; transform: scale(0.78); animation: introPop 0.65s var(--ease-expo) 0.12s forwards; }
+        .intro-text-slot { position: relative; height: 34px; width: 100%; display: flex; align-items: center; justify-content: center; }
+        .intro-line { position: absolute; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-secondary); opacity: 0; transform: translateY(10px); filter: blur(6px); transition: opacity 0.48s var(--ease-expo), transform 0.54s var(--ease-expo), filter 0.48s ease; }
+        .intro-line.brand-big { font-family: var(--font-display); font-size: 23px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--theme-primary); }
+        .intro-line.show { opacity: 1; transform: translateY(0); filter: blur(0px); }
+        .intro-line.leave { opacity: 0; transform: translateY(-10px); filter: blur(6px); }
+        @keyframes introPop { to { opacity: 1; transform: scale(1); } }
+
+        .setup-main-shell { display: flex; flex-direction: column; gap: 15px; opacity: 0; transform: translateY(12px); transition: opacity 0.45s var(--ease-expo), transform 0.52s var(--ease-expo); }
+        .setup-main-shell.hidden-main { display: none; }
+        .setup-main-shell.visible-main { opacity: 1; transform: translateY(0); }
+
+        .setup-topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+        .setup-brand-center { grid-column: 2; display: flex; align-items: center; justify-content: center; gap: 11px; }
+        .setup-emblem { display: flex; align-items: center; justify-content: center; color: var(--theme-primary); }
+        .setup-brand-text { font-family: var(--font-display); font-size: 19px; font-weight: 900; letter-spacing: 0.06em; color: var(--text-primary); text-transform: uppercase; line-height: 1; }
+        .setup-skip-btn { grid-column: 3; justify-self: end; background: transparent; border: none; color: var(--text-muted); font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: color 0.22s ease, background 0.22s ease; }
+        .setup-skip-btn:hover { color: var(--text-primary); background: var(--surface-card); }
+
+        .setup-dots { display: flex; align-items: center; justify-content: center; gap: 7px; }
+        .setup-dot { height: 5px; width: 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); transition: width 0.45s var(--ease-expo), background 0.35s ease; }
+        .setup-dot.done { background: rgba(255, 255, 255, 0.46); }
+        .setup-dot.current { width: 42px; background: var(--theme-primary); }
+
+        .setup-steps-viewport { position: relative; }
+        .setup-step { display: none; flex-direction: column; gap: 14px; opacity: 0; transform: translateX(18px); filter: blur(6px); transition: opacity 0.42s var(--ease-expo), transform 0.48s var(--ease-expo), filter 0.42s ease; }
+        .setup-step.active { display: flex; opacity: 1; transform: translateX(0); filter: blur(0px); }
+        .step-title { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); }
+
+        .pfp-row { display: flex; align-items: center; gap: 16px; }
+        .pfp-circle-btn { width: 64px; height: 64px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; color: var(--theme-primary); font-size: 22px; font-weight: 700; flex-shrink: 0; transition: transform 0.3s var(--ease-expo), background 0.25s ease; }
+        .pfp-circle-btn:hover { transform: scale(1.05); background: rgba(255, 255, 255, 0.14); }
+        .pfp-circle-btn img { width: 100%; height: 100%; object-fit: cover; }
+        .pfp-actions { display: flex; flex-direction: column; gap: 8px; }
+        .pfp-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+        .pfp-btn-row { display: flex; align-items: center; gap: 8px; }
+
+        .tonal-chip { height: 32px; padding: 0 13px; border-radius: 999px; border: none; background: var(--surface-card); color: var(--text-primary); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; transition: background 0.22s ease, transform 0.2s ease; }
+        .tonal-chip:hover { background: var(--surface-card-hover); transform: translateY(-1px); }
+        .tonal-chip.muted { color: var(--text-muted); }
+        .tonal-chip.muted:hover { color: var(--text-primary); }
+
+        .tonal-input-wrap { position: relative; display: flex; align-items: center; }
+        .tonal-input-svg-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; align-items: center; justify-content: center; pointer-events: none; }
+        .tonal-input { width: 100%; height: 46px; background: var(--surface-input); border: none; border-radius: 15px; padding: 0 18px; color: var(--text-primary); font-size: 14.5px; font-weight: 500; line-height: 46px; transition: background 0.25s ease, box-shadow 0.25s ease; }
+        .tonal-input.has-icon { padding-left: 44px; }
+        .tonal-input.has-action { padding-right: 48px; }
+        .tonal-input::placeholder { color: var(--text-muted); }
+        .tonal-input:focus { background: var(--surface-input-focus); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.16); }
+
+        .eye-toggle-btn { position: absolute; right: 9px; width: 34px; height: 34px; border-radius: 10px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: color 0.2s ease, background 0.2s ease; }
+        .eye-toggle-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.08); }
+        .eye-svg .eye-pupil { transform-origin: 12px 12px; transition: transform 0.28s var(--ease-expo); }
+        .eye-svg .eye-slash { stroke-dasharray: 24; stroke-dashoffset: 0; transition: stroke-dashoffset 0.32s var(--ease-expo); }
+        .eye-toggle-btn.revealed .eye-svg .eye-slash { stroke-dashoffset: 24; }
+        .eye-toggle-btn.revealed .eye-svg .eye-pupil { transform: scale(1.14); }
+
+        .greeting-bar { padding: 12px 16px; border-radius: 15px; background: rgba(255, 255, 255, 0.04); font-size: 14px; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; justify-content: space-between; }
+        .greeting-bar strong { color: var(--text-primary); font-weight: 700; }
+
+        .continent-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .continent-pill { height: 28px; padding: 0 11px; border-radius: 999px; border: none; background: var(--surface-card); color: var(--text-secondary); font-size: 11.5px; font-weight: 600; cursor: pointer; transition: background 0.2s ease, color 0.2s ease; }
+        .continent-pill:hover { background: var(--surface-card-hover); color: var(--text-primary); }
+        .continent-pill.active { background: var(--theme-primary); color: var(--theme-contrast); }
+
+        .region-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 174px; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, #000 84%, transparent 100%); padding-bottom: 14px; }
+        .region-grid::-webkit-scrollbar { display: none; }
+        .region-tile { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.045); cursor: pointer; transition: background 0.22s ease, transform 0.22s var(--ease-expo); }
+        .region-tile:hover { background: var(--surface-card-hover); transform: translateY(-1px); }
+        .region-tile.selected { background: var(--theme-primary); color: var(--theme-contrast); }
+        .region-tile-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .region-flag-wrap { width: 24px; height: 16px; border-radius: 4px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+        .region-tile-city { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .region-tile-time { font-family: var(--font-mono); font-size: 11px; font-weight: 600; opacity: 0.72; flex-shrink: 0; }
+
+        .sliding-cards-grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .choice-slider-bg { position: absolute; top: 0; left: 0; width: calc((100% - 12px) / 2); height: 100%; border-radius: 20px; background: var(--theme-primary); box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45); transition: transform 0.44s var(--ease-expo); z-index: 1; pointer-events: none; }
+        .tonal-choice-card { position: relative; z-index: 2; background: var(--surface-card); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; cursor: pointer; transition: background 0.25s ease, color 0.3s ease; }
+        .tonal-choice-card:not(.selected):hover { background: var(--surface-card-hover); }
+        .tonal-choice-card.selected { background: transparent; color: var(--theme-contrast); }
+        .tonal-choice-clock { font-size: 27px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+        .tonal-choice-title { font-size: 13.5px; font-weight: 700; opacity: 0.88; }
+        .tonal-choice-sub { font-size: 11px; font-weight: 600; opacity: 0.58; }
+
+        .sec-hero-row { display: flex; align-items: center; gap: 11px; position: relative; }
+        .padlock-icon-pure { display: flex; align-items: center; justify-content: center; color: var(--theme-primary); flex-shrink: 0; transform-origin: center center; transition: transform 0.42s var(--ease-expo); }
+        .padlock-shackle { transform-origin: 21px 15px; transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .padlock-icon-pure.unlocked .padlock-shackle { transform: translateY(-3.5px) rotate(-24deg); }
+
+        .sec-lock-overlay { position: absolute; inset: 0; background: rgba(14, 14, 18, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; opacity: 0; pointer-events: none; transition: opacity 0.28s ease; }
+        .sec-lock-overlay.active { opacity: 1; pointer-events: auto; }
+        .sec-center-padlock { color: var(--theme-primary); transform: scale(0.75); transition: transform 0.46s var(--ease-expo); }
+        .sec-lock-overlay.active .sec-center-padlock { transform: scale(1.22); }
+        .sec-lock-overlay.snapping .sec-center-padlock { transform: scale(1.38); }
+        .sec-lock-overlay.snapping .padlock-shackle { transform: translateY(0) rotate(0deg); }
+        .sec-lock-overlay.unlocked .padlock-shackle { transform: translateY(-4px) rotate(-24deg); }
+        .sec-lock-caption { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--text-secondary); }
+
+        .sec-stage { display: none; flex-direction: column; gap: 11px; opacity: 0; transform: translateY(10px); transition: opacity 0.38s var(--ease-expo), transform 0.42s var(--ease-expo); }
+        .sec-stage.active { display: flex; opacity: 1; transform: translateY(0); }
+        .sec-type-tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); }
+        .sec-tab-slider { position: absolute; top: 4px; left: 4px; width: calc((100% - 8px) / 3); height: calc(100% - 8px); border-radius: 10px; background: var(--theme-primary); transition: transform 0.38s var(--ease-expo); z-index: 1; pointer-events: none; }
+        .sec-tab-btn { position: relative; z-index: 2; height: 32px; border-radius: 10px; border: none; background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 700; cursor: pointer; transition: color 0.25s ease; }
+        .sec-tab-btn.active { color: var(--theme-contrast); }
+        .sec-inputs-box { padding: 2px; display: flex; flex-direction: column; gap: 10px; }
+
+        .pin-setup-shell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .pin-stage-caption { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+        .pin-dots-bar { display: flex; align-items: center; justify-content: center; gap: 10px; height: 18px; }
+        .pin-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); transition: transform 0.28s var(--ease-smooth), background 0.28s ease, box-shadow 0.28s ease; }
+        .pin-dot.filled { background: var(--theme-primary); transform: scale(1.26); }
+        .pin-dot.ripple-ok { animation: pinSilkRipple 0.56s var(--ease-smooth) both; }
+        @keyframes pinSilkRipple {
+            0% { transform: scale(1.26); }
+            42% { transform: scale(1.48) translateY(-2.5px); }
+            100% { transform: scale(1.26) translateY(0); }
+        }
+
+        .keypad-grid { display: grid; grid-template-columns: repeat(3, 52px); justify-content: center; align-items: center; justify-items: center; gap: 6px 10px; }
+        .keypad-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.085); color: var(--text-primary); font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s ease, transform 0.18s var(--ease-expo), color 0.2s ease, opacity 0.22s ease, box-shadow 0.22s ease; }
+        .keypad-btn:hover:not(.is-dim):not(.lit) { background: rgba(255, 255, 255, 0.17); }
+        .keypad-btn:active:not(.is-dim) { transform: scale(0.91); background: var(--theme-primary); color: var(--theme-contrast); }
+        .keypad-btn.sub { width: 52px; height: 34px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.01em; background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); }
+        .keypad-btn.sub.lit { background: #ffffff; color: #09090b; font-weight: 800; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38); }
+        .keypad-btn.sub.lit:hover { background: #e8e8ed; transform: translateY(-1px); }
+        .keypad-btn.sub.is-dim { opacity: 0.28; cursor: default; pointer-events: none; }
+
+        .strength-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 2px; }
+        .strength-bars { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+        .strength-seg { height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); transition: background 0.3s ease; }
+        .strength-label { font-size: 11.5px; font-weight: 700; min-width: 96px; text-align: right; color: var(--text-muted); }
+
+        .pattern-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .pattern-pad { position: relative; width: 158px; height: 158px; background: transparent; touch-action: none; cursor: pointer; }
+        .pattern-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .pattern-grid { position: relative; z-index: 2; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 8px; }
+        .pattern-node { display: flex; align-items: center; justify-content: center; }
+        .pattern-ring { width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.035); display: flex; align-items: center; justify-content: center; transition: background 0.22s ease, transform 0.24s var(--ease-expo), box-shadow 0.22s ease; }
+        .pattern-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.34); transition: transform 0.22s var(--ease-expo), background 0.2s ease; }
+        .pattern-node.hit .pattern-ring { background: rgba(255, 255, 255, 0.13); transform: scale(1.12); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
+        .pattern-node.hit .pattern-dot { transform: scale(1.25); background: var(--theme-primary); }
+
+        .sec-bottom-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; padding-bottom: 4px; }
+        .form-error-msg { font-size: 12px; font-weight: 600; color: var(--danger); line-height: 1.3; }
+        .auth-cancel-link { background: transparent; border: none; color: var(--text-muted); font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px 12px; border-radius: 999px; transition: color 0.2s ease, background 0.2s ease; }
+        .auth-cancel-link:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.06); }
+        .setup-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; padding-bottom: 2px; position: relative; z-index: 5; flex-shrink: 0; }
+
+        .btn-back { height: 44px; padding: 0 18px; border-radius: 999px; border: none; background: var(--surface-card); color: var(--text-secondary); font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease; }
+        .btn-back:hover { background: var(--surface-card-hover); color: var(--text-primary); }
+        .btn-back.hidden { opacity: 0; pointer-events: none; }
+        .btn-solid-clean { height: 44px; padding: 0 24px; border-radius: 999px; border: none; background: #ffffff; color: #09090b; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 0.25s var(--ease-expo), opacity 0.22s ease; }
+        .btn-solid-clean:hover { transform: translateY(-1.5px); opacity: 0.92; }
+
+        .btn-liquid { position: relative; isolation: isolate; height: 44px; padding: 0 24px; border-radius: 999px; border: none; background: #ffffff; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; overflow: hidden; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); transition: transform 0.28s var(--ease-expo), box-shadow 0.35s ease; }
+        .btn-liquid .ocean-fill { position: absolute; left: -2px; right: -2px; top: 0; height: 150%; background: #09090b; z-index: 1; pointer-events: none; transform: translateY(115%); transition: transform 0.55s var(--ease-smooth); will-change: transform; }
+        .btn-liquid .ocean-crest { position: absolute; left: 0; top: -15px; width: 200%; height: 24px; display: block; pointer-events: none; animation: crestSlide 1.3s linear infinite; }
+        @keyframes crestSlide { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .btn-liquid.wave-half .ocean-fill { transform: translateY(56%); transition: transform 0.42s var(--ease-smooth); }
+        .btn-liquid.wave-full .ocean-fill, .btn-liquid.is-clicking .ocean-fill { transform: translateY(-2%); transition: transform 0.52s var(--ease-expo); }
+        .btn-liquid .btn-label { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 8px; color: #ffffff; mix-blend-mode: difference; }
+        .btn-liquid.wave-full, .btn-liquid.is-clicking { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.16); }
+        .btn-liquid:hover { transform: translateY(-1.5px); }
+        .btn-liquid .btn-char { display: inline-block; }
+        .btn-liquid.clicked-sweep .btn-arrow { animation: arrowClipSweep 0.62s var(--ease-expo) forwards; }
+        .btn-liquid.clicked-sweep .btn-char { animation: charWaveBob 0.38s var(--ease-expo); }
+        @keyframes arrowClipSweep { 0% { transform: translateX(0); opacity: 1; } 28% { transform: translateX(28px); opacity: 0; } 30% { transform: translateX(-92px); opacity: 0; } 42% { opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }
+        @keyframes charWaveBob { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-4px); } }
+
+        .drawer-close-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: color 0.2s ease, background 0.2s ease; }
+        .drawer-close-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.08); }
+
+        .crop-modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(5, 5, 7, 0.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .crop-modal-backdrop.open { opacity: 1; pointer-events: auto; }
+        .crop-modal-card { width: 368px; max-width: 92vw; background: rgba(18, 18, 22, 0.88); backdrop-filter: blur(36px); -webkit-backdrop-filter: blur(36px); border-radius: 26px; padding: 22px; box-shadow: 0 36px 96px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; align-items: center; gap: 16px; transform: scale(0.95); transition: transform 0.36s var(--ease-expo); }
+        .crop-modal-backdrop.open .crop-modal-card { transform: scale(1); }
+        .crop-stage-box { position: relative; width: 248px; height: 248px; border-radius: 18px; overflow: hidden; background: #0a0a0d; cursor: grab; touch-action: none; }
+        .crop-stage-box:active { cursor: grabbing; }
+        .crop-stage-box img { position: absolute; top: 50%; left: 50%; transform-origin: center center; pointer-events: none; max-width: none; user-select: none; }
+        .crop-circle-mask { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle 98px at center, transparent 97.5px, rgba(5, 5, 7, 0.68) 98.5px); }
+        .crop-circle-ring { position: absolute; top: 50%; left: 50%; width: 196px; height: 196px; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.36); pointer-events: none; }
+        .crop-slider-row { width: 100%; display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 12px; }
+        .crop-range { flex: 1; -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px; background: linear-gradient(to right, var(--theme-primary) 0%, var(--theme-primary) var(--crop-pct, 0%), rgba(255, 255, 255, 0.14) var(--crop-pct, 0%), rgba(255, 255, 255, 0.14) 100%); cursor: pointer; }
+        .crop-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); transition: transform 0.16s var(--ease-expo); }
+        .crop-range::-webkit-slider-thumb:hover { transform: scale(1.16); }
+        .crop-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: none; background: #ffffff; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); }
+        .crop-zoom-badge { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--text-secondary); min-width: 34px; text-align: right; }
+        .crop-actions-row { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+
+        @media (max-width: 640px) {
+            .region-grid, .sliding-cards-grid { grid-template-columns: 1fr; }
+            .choice-slider-bg { display: none; }
+            .tonal-choice-card.selected { background: var(--theme-primary); }
+        }
+    </style>
+</head>
+<body data-theme="obsidian">
+
+    <div class="bg-layer">
+        <canvas id="ambient-canvas"></canvas>
+    </div>
+
+    <input type="file" id="pfp-file-input" accept="image/*" style="display:none;">
+
+    <div class="crop-modal-backdrop" id="crop-modal">
+        <div class="crop-modal-card">
+            <div style="width:100%; display:flex; align-items:center; justify-content:space-between;">
+                <span style="font-size:15px; font-weight:800;">Adjust photo</span>
+                <button type="button" class="drawer-close-btn" id="crop-cancel-x"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="crop-stage-box" id="crop-stage-box">
+                <img id="crop-preview-img" alt="Preview">
+                <div class="crop-circle-mask"></div>
+                <div class="crop-circle-ring"></div>
+            </div>
+            <div class="crop-slider-row">
+                <i class="fa-solid fa-magnifying-glass-minus" style="font-size:11px;"></i>
+                <input type="range" id="crop-zoom-range" class="crop-range" min="1" max="3" step="0.01" value="1">
+                <span class="crop-zoom-badge" id="crop-zoom-label">1.0x</span>
+            </div>
+            <div class="crop-actions-row">
+                <button type="button" class="btn-back" id="crop-cancel-btn" style="height:36px; padding:0 15px; font-size:12.5px;">Cancel</button>
+                <button type="button" class="btn-solid-clean" id="crop-apply-btn" style="height:36px; padding:0 18px; font-size:12.5px;">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <section id="setup-view" class="view-stage active">
+        <div class="setup-card intro-compact" id="setup-card">
+            <div class="setup-intro-stage" id="setup-intro-stage">
+                <div class="intro-logo-wrap" id="intro-logo-slot"></div>
+                <div class="intro-text-slot">
+                    <span class="intro-line" id="intro-line-1">Welcome to</span>
+                    <span class="intro-line brand-big" id="intro-line-2">Figure OS</span>
+                </div>
+            </div>
+
+            <div class="sec-lock-overlay unlocked" id="sec-lock-overlay">
+                <div class="sec-center-padlock" id="sec-center-padlock">
+                    <svg width="46" height="46" viewBox="0 0 32 32" fill="none">
+                        <path class="padlock-shackle" d="M11 15V11.5C11 8.7 13.2 6.5 16 6.5C18.8 6.5 21 8.7 21 11.5V15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                        <rect x="7.5" y="14.5" width="17" height="12.5" rx="4" fill="currentColor"/>
+                        <circle cx="16" cy="20.75" r="1.75" fill="#09090b"/>
+                    </svg>
+                </div>
+                <span class="sec-lock-caption">Securing lock screen</span>
+            </div>
+
+            <div class="setup-main-shell hidden-main" id="setup-main-shell">
+                <div class="setup-topbar">
+                    <div class="setup-brand-center">
+                        <div class="setup-emblem" id="brand-logo-slot"></div>
+                        <span class="setup-brand-text">Figure OS</span>
+                    </div>
+                    <button class="setup-skip-btn" id="setup-skip-btn" type="button">Skip</button>
+                </div>
+
+                <div class="setup-dots">
+                    <div class="setup-dot current" data-seg="1"></div>
+                    <div class="setup-dot" data-seg="2"></div>
+                    <div class="setup-dot" data-seg="3"></div>
+                    <div class="setup-dot" data-seg="4"></div>
+                </div>
+
+                <div class="setup-steps-viewport" id="setup-steps-viewport">
+                    <div class="setup-step active" data-step="1">
+                        <h2 class="step-title">Your profile</h2>
+                        <div class="pfp-row">
+                            <button type="button" class="pfp-circle-btn" id="setup-pfp-circle" title="Choose profile picture"></button>
+                            <div class="pfp-actions">
+                                <span class="pfp-label">Profile picture</span>
+                                <div class="pfp-btn-row">
+                                    <button type="button" class="tonal-chip" id="setup-pfp-choose"><i class="fa-solid fa-camera"></i><span>Upload photo</span></button>
+                                    <button type="button" class="tonal-chip muted" id="setup-pfp-clear" style="display:none;">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tonal-input-wrap">
+                            <span class="tonal-input-svg-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                            <input type="text" id="setup-username" class="tonal-input has-icon" placeholder="Enter your name" maxlength="24" autocomplete="off">
+                        </div>
+                        <div class="greeting-bar">
+                            <strong id="setup-preview-greeting">Good evening, User</strong>
+                            <span id="setup-preview-time" style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">07:45 PM</span>
+                        </div>
+                    </div>
+
+                    <div class="setup-step" data-step="2">
+                        <h2 class="step-title">Region</h2>
+                        <div class="tonal-input-wrap">
+                            <span class="tonal-input-svg-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/></svg></span>
+                            <input type="text" id="region-search-input" class="tonal-input has-icon" placeholder="Search city or country" autocomplete="off">
+                        </div>
+                        <div class="continent-pills" id="continent-pills">
+                            <button type="button" class="continent-pill active" data-cont="All">All</button>
+                            <button type="button" class="continent-pill" data-cont="Americas">Americas</button>
+                            <button type="button" class="continent-pill" data-cont="Europe">Europe</button>
+                            <button type="button" class="continent-pill" data-cont="Asia">Asia</button>
+                            <button type="button" class="continent-pill" data-cont="Africa">Africa</button>
+                            <button type="button" class="continent-pill" data-cont="Oceania">Oceania</button>
+                        </div>
+                        <div class="region-grid" id="region-grid"></div>
+                    </div>
+
+                    <div class="setup-step" data-step="3">
+                        <h2 class="step-title">Clock format</h2>
+                        <div class="sliding-cards-grid" id="format-cards-grid">
+                            <div class="choice-slider-bg" id="format-slider-bg"></div>
+                            <div class="tonal-choice-card selected" id="card-format-normal" data-format="12h">
+                                <div class="tonal-choice-clock" id="preview-clock-12h">9:07 AM</div>
+                                <div>
+                                    <div class="tonal-choice-title">Normal (12H)</div>
+                                    <div class="tonal-choice-sub">AM / PM · e.g. 9:00 PM</div>
+                                </div>
+                            </div>
+                            <div class="tonal-choice-card" id="card-format-military" data-format="24h">
+                                <div class="tonal-choice-clock" id="preview-clock-24h">09:07</div>
+                                <div>
+                                    <div class="tonal-choice-title">Military (24H)</div>
+                                    <div class="tonal-choice-sub">24-Hour · e.g. 21:00</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setup-step" data-step="4">
+                        <div class="sec-hero-row">
+                            <div class="padlock-icon-pure unlocked" id="setup-padlock-badge">
+                                <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                                    <path class="padlock-shackle" d="M11 15V11.5C11 8.7 13.2 6.5 16 6.5C18.8 6.5 21 8.7 21 11.5V15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                                    <rect x="7.5" y="14.5" width="17" height="12.5" rx="4" fill="currentColor"/>
+                                    <circle cx="16" cy="20.75" r="1.75" fill="#09090b"/>
+                                </svg>
+                            </div>
+                            <h2 class="step-title">Security</h2>
+                        </div>
+
+                        <div class="sec-stage active" id="sec-stage-ask">
+                            <p style="font-size:13.5px; color:var(--text-secondary);">Do you want to set up a lock screen passcode?</p>
+                            <div class="sliding-cards-grid" id="sec-ask-grid">
+                                <div class="choice-slider-bg" id="sec-ask-slider"></div>
+                                <div class="tonal-choice-card selected" id="btn-sec-skip"><i class="fa-solid fa-unlock" style="font-size:18px;"></i><div class="tonal-choice-title">No lock</div></div>
+                                <div class="tonal-choice-card" id="btn-sec-enable"><i class="fa-solid fa-lock" style="font-size:18px;"></i><div class="tonal-choice-title">Yes, set up lock</div></div>
+                            </div>
+                        </div>
+
+                        <div class="sec-stage" id="sec-stage-config">
+                            <div class="sec-type-tabs" id="sec-type-tabs">
+                                <div class="sec-tab-slider" id="sec-tab-slider"></div>
+                                <button type="button" class="sec-tab-btn active" data-sectype="password" data-tabidx="0">Password</button>
+                                <button type="button" class="sec-tab-btn" data-sectype="pin" data-tabidx="1">PIN</button>
+                                <button type="button" class="sec-tab-btn" data-sectype="pattern" data-tabidx="2">Pattern</button>
+                            </div>
+
+                            <div id="sec-panel-password" class="sec-inputs-box">
+                                <div class="tonal-input-wrap">
+                                    <span class="tonal-input-svg-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                                    <input type="password" id="setup-pass-input" class="tonal-input has-icon has-action" placeholder="Password">
+                                    <button type="button" class="eye-toggle-btn" id="toggle-setup-pass" aria-label="Toggle visibility">
+                                        <svg class="eye-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="eye-lid" d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle class="eye-pupil" cx="12" cy="12" r="2.8"/><line class="eye-slash" x1="4" y1="20" x2="20" y2="4"/></svg>
+                                    </button>
+                                </div>
+                                <div class="tonal-input-wrap">
+                                    <span class="tonal-input-svg-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                    <input type="password" id="setup-pass-confirm" class="tonal-input has-icon" placeholder="Confirm password">
+                                </div>
+                            </div>
+
+                            <div id="sec-panel-pin" class="pin-setup-shell" style="display:none;">
+                                <span class="pin-stage-caption" id="setup-pin-caption">Enter a 4–6 digit PIN</span>
+                                <div class="pin-dots-bar" id="setup-pin-dots"></div>
+                                <div class="keypad-grid" id="setup-pin-keypad"></div>
+                            </div>
+
+                            <div id="sec-panel-pattern" class="pattern-wrap" style="display:none;">
+                                <div class="pattern-pad" id="setup-pattern-pad">
+                                    <svg class="pattern-svg" viewBox="0 0 158 158"></svg>
+                                    <div class="pattern-grid"></div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span id="setup-pattern-status" style="font-size:11.5px; color:var(--text-muted);">Drag to draw pattern</span>
+                                    <button type="button" class="tonal-chip muted" id="clear-setup-pattern" style="height:26px; font-size:11px;">Reset</button>
+                                </div>
+                            </div>
+
+                            <div class="strength-row" id="sec-strength-row">
+                                <div class="strength-bars"><div class="strength-seg" id="str-seg-1"></div><div class="strength-seg" id="str-seg-2"></div><div class="strength-seg" id="str-seg-3"></div></div>
+                                <span class="strength-label" id="sec-strength-label">Enter credentials</span>
+                            </div>
+
+                            <div class="sec-bottom-meta">
+                                <span class="form-error-msg" id="setup-sec-error"></span>
+                                <button type="button" class="auth-cancel-link" id="btn-sec-back-ask" style="font-size:11.5px; flex-shrink:0;">No lock</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setup-footer">
+                    <button type="button" class="btn-back hidden" id="setup-back-btn"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
+                    <button type="button" class="btn-liquid" id="setup-next-btn">
+                        <div class="ocean-fill">
+                            <svg class="ocean-crest" viewBox="0 0 240 28" preserveAspectRatio="none" shape-rendering="geometricPrecision"><path d="M0,12 Q30,2 60,12 T120,12 T180,12 T240,12 L240,28 L0,28 Z" fill="#09090b"/></svg>
+                        </div>
+                        <span class="btn-label" id="setup-next-label"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        (function() {
+            const STORAGE_KEY = 'figure_os_step1_v8';
+            const REGIONS = [
+                { tz: 'America/New_York', city: 'New York', cont: 'Americas', cc: 'US' },
+                { tz: 'America/Los_Angeles', city: 'Los Angeles', cont: 'Americas', cc: 'US' },
+                { tz: 'America/Chicago', city: 'Chicago', cont: 'Americas', cc: 'US' },
+                { tz: 'America/Denver', city: 'Denver', cont: 'Americas', cc: 'US' },
+                { tz: 'America/Phoenix', city: 'Phoenix', cont: 'Americas', cc: 'US' },
+                { tz: 'America/Toronto', city: 'Toronto', cont: 'Americas', cc: 'CA' },
+                { tz: 'America/Vancouver', city: 'Vancouver', cont: 'Americas', cc: 'CA' },
+                { tz: 'America/Mexico_City', city: 'Mexico City', cont: 'Americas', cc: 'MX' },
+                { tz: 'America/Sao_Paulo', city: 'Sao Paulo', cont: 'Americas', cc: 'BR' },
+                { tz: 'America/Argentina/Buenos_Aires', city: 'Buenos Aires', cont: 'Americas', cc: 'AR' },
+                { tz: 'America/Bogota', city: 'Bogota', cont: 'Americas', cc: 'CO' },
+                { tz: 'America/Santiago', city: 'Santiago', cont: 'Americas', cc: 'CL' },
+                { tz: 'Europe/London', city: 'London', cont: 'Europe', cc: 'GB' },
+                { tz: 'Europe/Paris', city: 'Paris', cont: 'Europe', cc: 'FR' },
+                { tz: 'Europe/Berlin', city: 'Berlin', cont: 'Europe', cc: 'DE' },
+                { tz: 'Europe/Madrid', city: 'Madrid', cont: 'Europe', cc: 'ES' },
+                { tz: 'Europe/Rome', city: 'Rome', cont: 'Europe', cc: 'IT' },
+                { tz: 'Europe/Amsterdam', city: 'Amsterdam', cont: 'Europe', cc: 'NL' },
+                { tz: 'Europe/Zurich', city: 'Zurich', cont: 'Europe', cc: 'CH' },
+                { tz: 'Europe/Stockholm', city: 'Stockholm', cont: 'Europe', cc: 'SE' },
+                { tz: 'Europe/Warsaw', city: 'Warsaw', cont: 'Europe', cc: 'PL' },
+                { tz: 'Europe/Istanbul', city: 'Istanbul', cont: 'Europe', cc: 'TR' },
+                { tz: 'Europe/Moscow', city: 'Moscow', cont: 'Europe', cc: 'RU' },
+                { tz: 'Asia/Dubai', city: 'Dubai', cont: 'Asia', cc: 'AE' },
+                { tz: 'Asia/Riyadh', city: 'Riyadh', cont: 'Asia', cc: 'SA' },
+                { tz: 'Asia/Kolkata', city: 'Mumbai', cont: 'Asia', cc: 'IN' },
+                { tz: 'Asia/Bangkok', city: 'Bangkok', cont: 'Asia', cc: 'TH' },
+                { tz: 'Asia/Singapore', city: 'Singapore', cont: 'Asia', cc: 'SG' },
+                { tz: 'Asia/Jakarta', city: 'Jakarta', cont: 'Asia', cc: 'ID' },
+                { tz: 'Asia/Manila', city: 'Manila', cont: 'Asia', cc: 'PH' },
+                { tz: 'Asia/Shanghai', city: 'Shanghai', cont: 'Asia', cc: 'CN' },
+                { tz: 'Asia/Tokyo', city: 'Tokyo', cont: 'Asia', cc: 'JP' },
+                { tz: 'Asia/Seoul', city: 'Seoul', cont: 'Asia', cc: 'KR' },
+                { tz: 'Africa/Cairo', city: 'Cairo', cont: 'Africa', cc: 'EG' },
+                { tz: 'Africa/Johannesburg', city: 'Johannesburg', cont: 'Africa', cc: 'ZA' },
+                { tz: 'Africa/Lagos', city: 'Lagos', cont: 'Africa', cc: 'NG' },
+                { tz: 'Africa/Nairobi', city: 'Nairobi', cont: 'Africa', cc: 'KE' },
+                { tz: 'Africa/Casablanca', city: 'Casablanca', cont: 'Africa', cc: 'MA' },
+                { tz: 'Australia/Sydney', city: 'Sydney', cont: 'Oceania', cc: 'AU' },
+                { tz: 'Australia/Melbourne', city: 'Melbourne', cont: 'Oceania', cc: 'AU' },
+                { tz: 'Pacific/Auckland', city: 'Auckland', cont: 'Oceania', cc: 'NZ' },
+                { tz: 'UTC', city: 'UTC', cont: 'All', cc: 'UTC' }
+            ];
+            const FLAGS = {
+                US: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#b22234"/><rect y="2.2" width="24" height="2" fill="#fff"/><rect y="6.2" width="24" height="2" fill="#fff"/><rect y="10.2" width="24" height="2" fill="#fff"/><rect y="14" width="24" height="2" fill="#fff"/><rect width="11" height="8.2" fill="#3c3b6e"/></svg>',
+                CA: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#fff"/><rect width="6" height="16" fill="#d80621"/><rect x="18" width="6" height="16" fill="#d80621"/><path d="M12 3.8l1 2.5 2-.5-.8 1.9 1.6.9-2.2.8.3 1.4-2-.3v2h-.8v-2l-2 .3.3-1.4-2.2-.8 1.6-.9-.8-1.9 2 .5z" fill="#d80621"/></svg>',
+                MX: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="8" height="16" fill="#006847"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ce1126"/><circle cx="12" cy="8" r="1.9" fill="#8b6f3d"/></svg>',
+                BR: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#009c3b"/><polygon points="12,2 21,8 12,14 3,8" fill="#ffdf00"/><circle cx="12" cy="8" r="3" fill="#002776"/></svg>',
+                AR: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#74acdf"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><circle cx="12" cy="8" r="1.8" fill="#f6b40e"/></svg>',
+                CO: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="8" fill="#fcd116"/><rect y="8" width="24" height="4" fill="#003893"/><rect y="12" width="24" height="4" fill="#ce1126"/></svg>',
+                CL: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#d52b1e"/><rect width="8" height="8" fill="#0039a6"/><circle cx="4" cy="4" r="1.4" fill="#fff"/></svg>',
+                GB: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#012169"/><path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="2.6"/><path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.2"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="4.2"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="2.4"/></svg>',
+                FR: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ed2939"/></svg>',
+                DE: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#111"/><rect y="5.3" width="24" height="5.4" fill="#dd0000"/><rect y="10.7" width="24" height="5.3" fill="#ffce00"/></svg>',
+                ES: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#aa151b"/><rect y="4" width="24" height="8" fill="#f1bf00"/></svg>',
+                IT: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ce2b37"/></svg>',
+                NL: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#ae1c28"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.7" width="24" height="5.3" fill="#21468b"/></svg>',
+                CH: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#d52b1e"/><rect x="10.5" y="3.5" width="3" height="9" fill="#fff"/><rect x="7.5" y="6.5" width="9" height="3" fill="#fff"/></svg>',
+                SE: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#006aa7"/><rect x="7" width="3" height="16" fill="#fecc00"/><rect y="6.5" width="24" height="3" fill="#fecc00"/></svg>',
+                PL: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#dc143c"/></svg>',
+                TR: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#e30a17"/><circle cx="10" cy="8" r="4" fill="#fff"/><circle cx="11.2" cy="8" r="3.2" fill="#e30a17"/><polygon points="14.5,8 16.5,8.6 15.3,7 15.3,9 16.5,7.4" fill="#fff"/></svg>',
+                RU: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#fff"/><rect y="5.3" width="24" height="5.4" fill="#0039a6"/><rect y="10.7" width="24" height="5.3" fill="#d52b1e"/></svg>',
+                AE: '<svg width="24" height="16" viewBox="0 0 24 16"><rect x="6" width="18" height="5.3" fill="#00732f"/><rect x="6" y="5.3" width="18" height="5.4" fill="#fff"/><rect x="6" y="10.7" width="18" height="5.3" fill="#111"/><rect width="6" height="16" fill="#ff0000"/></svg>',
+                SA: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#006c35"/><rect x="6" y="6.5" width="12" height="1.5" rx="0.7" fill="#fff"/><rect x="8" y="10" width="8" height="1.2" rx="0.6" fill="#fff"/></svg>',
+                IN: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#ff9933"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.7" width="24" height="5.3" fill="#138808"/><circle cx="12" cy="8" r="1.8" fill="none" stroke="#000080" stroke-width="0.9"/></svg>',
+                TH: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#a51931"/><rect y="2.8" width="24" height="10.4" fill="#fff"/><rect y="5.3" width="24" height="5.4" fill="#2d2a4a"/></svg>',
+                SG: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="8" fill="#ef3340"/><rect y="8" width="24" height="8" fill="#fff"/><circle cx="6.2" cy="4" r="2.2" fill="#fff"/><circle cx="7" cy="4" r="2" fill="#ef3340"/></svg>',
+                ID: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="8" fill="#ce1126"/><rect y="8" width="24" height="8" fill="#fff"/></svg>',
+                PH: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="8" fill="#0038a8"/><rect y="8" width="24" height="8" fill="#ce1126"/><polygon points="0,0 10,8 0,16" fill="#fff"/><circle cx="3.5" cy="8" r="1.5" fill="#fcd116"/></svg>',
+                CN: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#de2910"/><polygon points="5,3 5.7,5 7.7,5 6.1,6.1 6.7,8 5,6.8 3.3,8 3.9,6.1 2.3,5 4.3,5" fill="#ffde00"/></svg>',
+                JP: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.2" fill="#bc002d"/></svg>',
+                KR: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#fff"/><path d="M12 4.5a3.5 3.5 0 0 1 0 7z" fill="#cd2e3a"/><path d="M12 4.5a3.5 3.5 0 0 0 0 7z" fill="#0047a0"/></svg>',
+                EG: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#ce1126"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.7" width="24" height="5.3" fill="#111"/><circle cx="12" cy="8" r="1.5" fill="#c09300"/></svg>',
+                ZA: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="8" fill="#e03c31"/><rect y="8" width="24" height="8" fill="#001489"/><path d="M0 0l10 8-10 8V0z" fill="#111"/><path d="M0 2l8 6-8 6M8 8h16" stroke="#007749" stroke-width="3.2" fill="none"/></svg>',
+                NG: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="8" height="16" fill="#008751"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#008751"/></svg>',
+                KE: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="5" fill="#111"/><rect y="5.5" width="24" height="5" fill="#bb0000"/><rect y="11" width="24" height="5" fill="#006600"/><ellipse cx="12" cy="8" rx="1.8" ry="3.2" fill="#fff"/></svg>',
+                MA: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#c1272d"/><polygon points="12,4.2 13,7 15.8,7 13.5,8.7 14.3,11.5 12,9.8 9.7,11.5 10.5,8.7 8.2,7 11,7" fill="none" stroke="#006233" stroke-width="0.9"/></svg>',
+                AU: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#00008b"/><rect width="11" height="8" fill="#012169"/><path d="M5.5 0v8M0 4h11" stroke="#fff" stroke-width="1.8"/><path d="M5.5 0v8M0 4h11" stroke="#c8102e" stroke-width="1"/><circle cx="17.5" cy="5" r="1" fill="#fff"/><circle cx="19" cy="10" r="1" fill="#fff"/><circle cx="15" cy="11" r="0.9" fill="#fff"/></svg>',
+                NZ: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#00247d"/><rect width="11" height="8" fill="#012169"/><path d="M5.5 0v8M0 4h11" stroke="#fff" stroke-width="1.8"/><path d="M5.5 0v8M0 4h11" stroke="#cc142b" stroke-width="1"/><circle cx="17.5" cy="4" r="1" fill="#cc142b"/><circle cx="19.5" cy="8" r="1" fill="#cc142b"/><circle cx="17" cy="12" r="1" fill="#cc142b"/></svg>',
+                UTC: '<svg width="24" height="16" viewBox="0 0 24 16"><rect width="24" height="16" fill="#18181c"/><circle cx="12" cy="8" r="4.8" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.1"/><path d="M7.2 8h9.6M12 3.2v9.6" stroke="rgba(255,255,255,0.5)" stroke-width="0.9"/></svg>'
+            };
+
+            function ensureDetectedTimezone() {
+                let tz = 'America/New_York';
+                try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York'; } catch (e) {}
+                if (REGIONS.find(r => r.tz === tz)) return tz;
+                const parts = tz.split('/');
+                const rawCity = (parts[parts.length - 1] || tz).replace(/_/g, ' ');
+                const prefix = parts[0] || '';
+                let cont = 'All', cc = 'UTC';
+                if (prefix === 'America') { cont = 'Americas'; cc = 'US'; }
+                else if (prefix === 'Europe') { cont = 'Europe'; cc = 'GB'; }
+                else if (prefix === 'Asia') { cont = 'Asia'; cc = 'JP'; }
+                else if (prefix === 'Africa') { cont = 'Africa'; cc = 'ZA'; }
+                else if (prefix === 'Australia' || prefix === 'Pacific') { cont = 'Oceania'; cc = 'AU'; }
+                REGIONS.unshift({ tz, city: rawCity, cont, cc });
+                return tz;
+            }
+            const initialTz = ensureDetectedTimezone();
+
+            function buildCookieBurstPath(cx, cy, outerR, innerR, lobes) {
+                const step = (Math.PI * 2) / lobes;
+                let d = '';
+                for (let i = 0; i < lobes; i++) {
+                    const a0 = i * step - Math.PI / 2, aMid = a0 + step * 0.5, a1 = a0 + step;
+                    const x0 = cx + Math.cos(a0) * outerR, y0 = cy + Math.sin(a0) * outerR;
+                    const xm = cx + Math.cos(aMid) * innerR, ym = cy + Math.sin(aMid) * innerR;
+                    const x1 = cx + Math.cos(a1) * outerR, y1 = cy + Math.sin(a1) * outerR;
+                    const c1x = cx + Math.cos(a0 + step * 0.24) * (outerR * 1.03), c1y = cy + Math.sin(a0 + step * 0.24) * (outerR * 1.03);
+                    const c2x = cx + Math.cos(aMid - step * 0.16) * (innerR * 0.99), c2y = cy + Math.sin(aMid - step * 0.16) * (innerR * 0.99);
+                    const c3x = cx + Math.cos(aMid + step * 0.16) * (innerR * 0.99), c3y = cy + Math.sin(aMid + step * 0.16) * (innerR * 0.99);
+                    const c4x = cx + Math.cos(a1 - step * 0.24) * (outerR * 1.03), c4y = cy + Math.sin(a1 - step * 0.24) * (outerR * 1.03);
+                    if (i === 0) d += 'M ' + x0.toFixed(2) + ' ' + y0.toFixed(2) + ' ';
+                    d += 'C ' + c1x.toFixed(2) + ' ' + c1y.toFixed(2) + ', ' + c2x.toFixed(2) + ' ' + c2y.toFixed(2) + ', ' + xm.toFixed(2) + ' ' + ym.toFixed(2) + ' ';
+                    d += 'C ' + c3x.toFixed(2) + ' ' + c3y.toFixed(2) + ', ' + c4x.toFixed(2) + ' ' + c4y.toFixed(2) + ', ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' ';
+                }
+                return d + 'Z';
+            }
+
+            function getLogoSvg(size) {
+                const burstA = buildCookieBurstPath(9.0, 9.0, 6.2, 4.7, 10);
+                const burstB = buildCookieBurstPath(23.0, 23.0, 6.2, 4.7, 10);
+                return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 32 32" fill="none">' +
+                    '<path d="' + burstA + '" fill="currentColor" fill-opacity="0.58"/>' +
+                    '<path d="' + burstB + '" fill="currentColor" fill-opacity="0.58"/>' +
+                    '<rect x="15.5" y="3.4" width="13.1" height="13.1" rx="2.9" fill="currentColor"/>' +
+                    '<rect x="3.4" y="15.5" width="13.1" height="13.1" rx="2.9" fill="currentColor"/>' +
+                '</svg>';
+            }
+
+            function renderAllLogos() {
+                const slots = { 'brand-logo-slot': 28, 'intro-logo-slot': 42 };
+                Object.keys(slots).forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = getLogoSvg(slots[id]); });
+            }
+
+            let state = {
+                setupCompleted: false,
+                username: 'User',
+                pfpDataUrl: '',
+                timezone: initialTz,
+                use24h: false,
+                securityEnabled: false,
+                securityType: 'password',
+                secret: '',
+                lockMode: 'sddm',
+                theme: 'obsidian',
+                backdrop: 'wallpaper',
+                dnd: false
+            };
+
+            let currentStep = 1, activeContinent = 'All';
+            let setupPatternSeq = [], setupPinFirst = '', setupPinConfirm = '', setupPinStage = 'first', setupPinMatched = false, setupPinJustConfirmed = false, introTimers = [];
+
+            function warmDefaultVideos() {
+                const rootPrefix = (window.location.protocol === 'file:') ? '' : (window.location.origin + (window.location.pathname || '/').replace(/\/set-up(\.html)?\/?$/i, '/').replace(/\/?$/, '/'));
+                const urls = [rootPrefix + 'Videos/green.mp4', rootPrefix + 'Videos/default.mp4'];
+                if ('caches' in window) {
+                    caches.open('figure-os-media-v1').then(cache => {
+                        urls.forEach(u => {
+                            cache.match(u).then(hit => {
+                                if (!hit) {
+                                    fetch(u).then(res => {
+                                        if (res && res.ok) cache.put(u, res);
+                                    }).catch(() => {});
+                                }
+                            }).catch(() => {});
+                        });
+                    }).catch(() => {});
+                }
+            }
+
+            function loadSavedState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            state = Object.assign(state, parsed);
+                            if (!state.backdrop || state.backdrop === 'velvet') state.backdrop = 'wallpaper';
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    localStorage.setItem('figure_user_name', (state.username || 'User').trim() || 'User');
+
+                    let rawCfg = localStorage.getItem('figure_sys_config');
+                    let cfg = rawCfg ? JSON.parse(rawCfg) : {};
+                    cfg.use24h = !!state.use24h;
+                    if (!cfg.homeWallpaper) cfg.homeWallpaper = 'Default';
+                    if (!cfg.lockWallpaper) cfg.lockWallpaper = 'green';
+                    if (!cfg.themeId) cfg.themeId = state.theme || 'obsidian';
+                    if (!cfg.lockLayout) cfg.lockLayout = state.lockMode || 'sddm';
+                    localStorage.setItem('figure_sys_config', JSON.stringify(cfg));
+                } catch (e) {}
+            }
+
+            function redirectToOSHome() {
+                try {
+                    if (window.location.protocol === 'file:') {
+                        window.location.replace('index.html');
+                        return;
+                    }
+                    const curPath = window.location.pathname || '/';
+                    let rootPath = curPath.replace(/\/set-up(\.html)?\/?$/i, '/');
+                    if (!rootPath.endsWith('/')) rootPath += '/';
+                    window.location.replace(window.location.origin + rootPath);
+                } catch (e) {
+                    window.location.replace('/');
+                }
+            }
+
+            function getTimeParts(date, timeZone, use24h) {
+                const tz = timeZone || initialTz;
+                try {
+                    const tParts = {}, h24Parts = {};
+                    new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: use24h ? 'h23' : 'h12' }).formatToParts(date).forEach(p => { tParts[p.type] = p.value; });
+                    new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' }).formatToParts(date).forEach(p => { h24Parts[p.type] = p.value; });
+                    const hh = (tParts.hour || '00').padStart(2, '0'), mm = (tParts.minute || '00').padStart(2, '0');
+                    const ampm = use24h ? '' : (tParts.dayPeriod || '').toUpperCase();
+                    const hour24Num = parseInt(h24Parts.hour || '12', 10);
+                    return { hh, mm, inline: (use24h ? hh : String(parseInt(hh, 10))) + ':' + mm, ampm, hour24Num: isNaN(hour24Num) ? 12 : hour24Num };
+                } catch (err) {
+                    const hh24 = date.getHours(), mm = String(date.getMinutes()).padStart(2, '0'), hh12 = hh24 % 12 === 0 ? 12 : hh24 % 12;
+                    const hh = String(use24h ? hh24 : hh12).padStart(2, '0'), ampm = use24h ? '' : (hh24 >= 12 ? 'PM' : 'AM');
+                    return { hh, mm, inline: (use24h ? hh : String(hh12)) + ':' + mm, ampm, hour24Num: hh24 };
+                }
+            }
+
+            function getGreetingPhrase(hour24) {
+                if (hour24 >= 5 && hour24 < 12) return 'Good morning';
+                if (hour24 >= 12 && hour24 < 17) return 'Good afternoon';
+                if (hour24 >= 17 && hour24 < 20) return 'Good evening';
+                return 'Good night';
+            }
+
+            function renderPfpEverywhere() {
+                const name = (state.username || 'User').trim() || 'User', initial = name.charAt(0).toUpperCase() || 'U', hasImg = Boolean(state.pfpDataUrl);
+                const setupCircle = document.getElementById('setup-pfp-circle'), clearBtn = document.getElementById('setup-pfp-clear');
+                if (setupCircle) { if (hasImg) setupCircle.innerHTML = '<img src="' + state.pfpDataUrl + '" alt="PFP">'; else setupCircle.textContent = initial; }
+                if (clearBtn) clearBtn.style.display = hasImg ? 'inline-flex' : 'none';
+            }
+
+            function initAvatarCropper() {
+                const modal = document.getElementById('crop-modal'), stage = document.getElementById('crop-stage-box'), img = document.getElementById('crop-preview-img');
+                const zoomInput = document.getElementById('crop-zoom-range'), zoomLbl = document.getElementById('crop-zoom-label');
+                const applyBtn = document.getElementById('crop-apply-btn'), cancelBtn = document.getElementById('crop-cancel-btn'), cancelX = document.getElementById('crop-cancel-x');
+                let rawSrc = '', natW = 1, natH = 1, baseScale = 1, zoom = 1, panX = 0, panY = 0, dragging = false, dragStartX = 0, dragStartY = 0, panStartX = 0, panStartY = 0;
+                const CIRCLE_D = 196;
+
+                function syncZoomBar() {
+                    const pct = Math.max(0, Math.min(100, ((zoom - 1) / 2) * 100));
+                    zoomInput.style.setProperty('--crop-pct', pct.toFixed(1) + '%');
+                    zoomInput.value = zoom.toFixed(2);
+                    if (zoomLbl) zoomLbl.textContent = zoom.toFixed(1) + 'x';
+                }
+
+                function clampPan() {
+                    const dispW = natW * baseScale * zoom, dispH = natH * baseScale * zoom;
+                    const maxX = Math.max(0, (dispW - CIRCLE_D) * 0.5), maxY = Math.max(0, (dispH - CIRCLE_D) * 0.5);
+                    panX = Math.max(-maxX, Math.min(maxX, panX));
+                    panY = Math.max(-maxY, Math.min(maxY, panY));
+                }
+
+                function updatePreviewTransform() {
+                    clampPan();
+                    syncZoomBar();
+                    const scale = baseScale * zoom;
+                    img.style.width = natW + 'px';
+                    img.style.height = natH + 'px';
+                    img.style.transform = 'translate(-50%, -50%) translate(' + panX.toFixed(1) + 'px, ' + panY.toFixed(1) + 'px) scale(' + scale.toFixed(4) + ')';
+                }
+
+                function openWithDataUrl(dataUrl) {
+                    rawSrc = dataUrl;
+                    img.onload = () => {
+                        natW = img.naturalWidth || 200;
+                        natH = img.naturalHeight || 200;
+                        baseScale = Math.max(CIRCLE_D / natW, CIRCLE_D / natH);
+                        zoom = 1; panX = 0; panY = 0;
+                        updatePreviewTransform();
+                        modal.classList.add('open');
+                    };
+                    img.src = rawSrc;
+                }
+
+                function closeModal() { modal.classList.remove('open'); }
+                zoomInput.addEventListener('input', () => { zoom = parseFloat(zoomInput.value) || 1; updatePreviewTransform(); });
+                stage.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(1, Math.min(3, zoom - e.deltaY * 0.0018)); updatePreviewTransform(); }, { passive: false });
+                stage.addEventListener('pointerdown', e => { dragging = true; dragStartX = e.clientX; dragStartY = e.clientY; panStartX = panX; panStartY = panY; stage.setPointerCapture(e.pointerId); });
+                stage.addEventListener('pointermove', e => { if (!dragging) return; panX = panStartX + (e.clientX - dragStartX); panY = panStartY + (e.clientY - dragStartY); updatePreviewTransform(); });
+                const endDrag = () => { dragging = false; };
+                stage.addEventListener('pointerup', endDrag);
+                stage.addEventListener('pointercancel', endDrag);
+                cancelBtn.addEventListener('click', closeModal);
+                cancelX.addEventListener('click', closeModal);
+                applyBtn.addEventListener('click', () => {
+                    const outSize = 220, cvs = document.createElement('canvas');
+                    cvs.width = outSize; cvs.height = outSize;
+                    const ctx = cvs.getContext('2d'), ratio = outSize / CIRCLE_D, finalScale = baseScale * zoom * ratio;
+                    const cx = outSize * 0.5 + panX * ratio, cy = outSize * 0.5 + panY * ratio;
+                    ctx.fillStyle = '#0a0a0d';
+                    ctx.fillRect(0, 0, outSize, outSize);
+                    ctx.drawImage(img, cx - (natW * finalScale) * 0.5, cy - (natH * finalScale) * 0.5, natW * finalScale, natH * finalScale);
+                    state.pfpDataUrl = cvs.toDataURL('image/jpeg', 0.88);
+                    renderPfpEverywhere();
+                    closeModal();
+                });
+
+                return { open: openWithDataUrl };
+            }
+
+            function renderRegionGrid() {
+                const grid = document.getElementById('region-grid');
+                if (!grid) return;
+                const q = (document.getElementById('region-search-input').value || '').trim().toLowerCase();
+                const now = new Date();
+                const list = REGIONS.filter(r => (activeContinent === 'All' || r.cont === activeContinent || r.tz === 'UTC') && (!q || r.city.toLowerCase().includes(q) || r.tz.toLowerCase().includes(q) || r.cc.toLowerCase().includes(q)));
+                grid.innerHTML = '';
+                if (list.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.style.cssText = 'grid-column:1/-1;padding:28px;text-align:center;font-size:13px;color:var(--text-muted);';
+                    empty.textContent = 'No matching region';
+                    grid.appendChild(empty);
+                    return;
+                }
+                list.forEach(r => {
+                    const parts = getTimeParts(now, r.tz, state.use24h);
+                    const tile = document.createElement('div');
+                    tile.className = 'region-tile' + (r.tz === state.timezone ? ' selected' : '');
+                    tile.innerHTML = '<div class="region-tile-left"><div class="region-flag-wrap">' + (FLAGS[r.cc] || FLAGS.UTC) + '</div><span class="region-tile-city"></span></div><span class="region-tile-time"></span>';
+                    tile.querySelector('.region-tile-city').textContent = r.city;
+                    tile.querySelector('.region-tile-time').textContent = parts.inline + (parts.ampm ? ' ' + parts.ampm : '');
+                    tile.addEventListener('click', () => { state.timezone = r.tz; renderRegionGrid(); updateAllClocks(); });
+                    grid.appendChild(tile);
+                });
+            }
+
+            function updateAllClocks() {
+                const now = new Date(), parts = getTimeParts(now, state.timezone, state.use24h), parts12 = getTimeParts(now, state.timezone, false), parts24 = getTimeParts(now, state.timezone, true);
+                const greeting = getGreetingPhrase(parts.hour24Num), displayName = (state.username || 'User').trim() || 'User';
+                const p12El = document.getElementById('preview-clock-12h'), p24El = document.getElementById('preview-clock-24h');
+                if (p12El) p12El.textContent = parts12.inline + ' ' + parts12.ampm;
+                if (p24El) p24El.textContent = parts24.inline;
+                const setupGreet = document.getElementById('setup-preview-greeting'), setupTime = document.getElementById('setup-preview-time');
+                if (setupGreet) setupGreet.textContent = greeting + ', ' + displayName;
+                if (setupTime) setupTime.textContent = parts.inline + (parts.ampm ? ' ' + parts.ampm : '');
+            }
+
+            function setSetupSecError(msg) {
+                const el = document.getElementById('setup-sec-error');
+                if (el) el.textContent = msg || '';
+            }
+
+            function renderPinDots(dotsEl, length, minSlots, colorOverride, animateWave) {
+                dotsEl.innerHTML = '';
+                const total = Math.max(minSlots || 4, length);
+                for (let i = 0; i < total; i++) {
+                    const d = document.createElement('div'), isFilled = i < length;
+                    d.className = 'pin-dot' + (isFilled ? ' filled' : '') + (isFilled && animateWave ? ' ripple-ok' : '');
+                    if (isFilled && colorOverride) {
+                        d.style.background = colorOverride;
+                        d.style.boxShadow = '0 0 9px ' + colorOverride + '66';
+                    }
+                    if (isFilled && animateWave) d.style.animationDelay = (i * 55) + 'ms';
+                    dotsEl.appendChild(d);
+                }
+            }
+
+            function buildKeypad(container, getCurrentLen, onDigit, onClear, onBackspace) {
+                container.innerHTML = '';
+                const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clear', '0', 'Back'];
+                let clearBtnRef = null, backBtnRef = null;
+                function updateSubLights() {
+                    const has = getCurrentLen() > 0;
+                    if (clearBtnRef) { clearBtnRef.classList.toggle('is-dim', !has); clearBtnRef.classList.toggle('lit', has); }
+                    if (backBtnRef) { backBtnRef.classList.toggle('is-dim', !has); backBtnRef.classList.toggle('lit', has); }
+                }
+                keys.forEach(k => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const isSub = k === 'Clear' || k === 'Back';
+                    btn.className = 'keypad-btn' + (isSub ? ' sub is-dim' : '');
+                    btn.textContent = k;
+                    if (k === 'Clear') clearBtnRef = btn;
+                    if (k === 'Back') backBtnRef = btn;
+                    btn.addEventListener('click', () => { if (k === 'Clear') onClear(); else if (k === 'Back') onBackspace(); else onDigit(k); updateSubLights(); });
+                    container.appendChild(btn);
+                });
+                updateSubLights();
+                return { updateSubLights };
+            }
+
+            function initSetupPinKeypad() {
+                const dotsEl = document.getElementById('setup-pin-dots'), keypadEl = document.getElementById('setup-pin-keypad'), capEl = document.getElementById('setup-pin-caption');
+                if (!dotsEl || !keypadEl) return;
+                let ctrl = null, actionRowBtn = null;
+                const activeLen = () => (setupPinStage === 'first' ? setupPinFirst : setupPinConfirm).length;
+                const getStageOneDotColor = len => len === 1 ? '#e05a60' : len === 2 ? '#e08c45' : len === 3 ? '#e0c24d' : len >= 4 ? '#6dc486' : '';
+
+                function refreshState() {
+                    const cur = setupPinStage === 'first' ? setupPinFirst : setupPinConfirm;
+                    if (setupPinStage === 'first') {
+                        renderPinDots(dotsEl, cur.length, 4, getStageOneDotColor(cur.length), false);
+                        capEl.textContent = 'Enter a 4–6 digit PIN';
+                        capEl.style.color = 'var(--text-secondary)';
+                        if (actionRowBtn) { actionRowBtn.style.display = setupPinFirst.length >= 4 ? 'inline-flex' : 'none'; actionRowBtn.textContent = 'Continue to confirm'; }
+                    } else {
+                        if (setupPinMatched) {
+                            renderPinDots(dotsEl, cur.length, 4, '#6dc486', setupPinJustConfirmed);
+                            setupPinJustConfirmed = false;
+                            capEl.textContent = 'PIN confirmed';
+                            capEl.style.color = 'var(--ok)';
+                        } else {
+                            renderPinDots(dotsEl, cur.length, 4, '#ffffff', false);
+                            capEl.textContent = 'Re-enter PIN to confirm';
+                            capEl.style.color = 'var(--text-secondary)';
+                        }
+                        if (actionRowBtn) { actionRowBtn.style.display = 'inline-flex'; actionRowBtn.textContent = 'Change PIN'; }
+                    }
+                    if (ctrl) ctrl.updateSubLights();
+                    evaluateStrength();
+                }
+
+                ctrl = buildKeypad(
+                    keypadEl, activeLen,
+                    digit => {
+                        setSetupSecError('');
+                        if (setupPinStage === 'first') {
+                            if (setupPinFirst.length < 6) setupPinFirst += digit;
+                        } else {
+                            if (setupPinMatched) return;
+                            if (setupPinConfirm.length < setupPinFirst.length) setupPinConfirm += digit;
+                            if (setupPinConfirm.length === setupPinFirst.length) {
+                                if (setupPinConfirm === setupPinFirst) { setupPinMatched = true; setupPinJustConfirmed = true; }
+                                else { setSetupSecError('PINs did not match'); setupPinConfirm = ''; }
+                            }
+                        }
+                        refreshState();
+                    },
+                    () => { setupPinMatched = false; setupPinJustConfirmed = false; if (setupPinStage === 'first') setupPinFirst = ''; else setupPinConfirm = ''; refreshState(); },
+                    () => { setupPinMatched = false; setupPinJustConfirmed = false; if (setupPinStage === 'first') setupPinFirst = setupPinFirst.slice(0, -1); else setupPinConfirm = setupPinConfirm.slice(0, -1); refreshState(); }
+                );
+
+                actionRowBtn = document.createElement('button');
+                actionRowBtn.type = 'button';
+                actionRowBtn.className = 'tonal-chip';
+                actionRowBtn.style.cssText = 'grid-column:1/-1;justify-content:center;margin-top:2px;display:none;';
+                actionRowBtn.addEventListener('click', () => {
+                    setSetupSecError('');
+                    setupPinJustConfirmed = false;
+                    setupPinStage = setupPinStage === 'first' ? 'confirm' : 'first';
+                    setupPinConfirm = '';
+                    setupPinMatched = false;
+                    refreshState();
+                });
+                keypadEl.appendChild(actionRowBtn);
+                refreshState();
+            }
+
+            function attachInteractivePatternPad(padEl, compact, onComplete) {
+                const svg = padEl.querySelector('.pattern-svg'), grid = padEl.querySelector('.pattern-grid'), size = compact ? 138 : 158;
+                svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
+                grid.innerHTML = '';
+                const nodes = [];
+                for (let i = 0; i < 9; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'pattern-node';
+                    cell.innerHTML = '<div class="pattern-ring"><div class="pattern-dot"></div></div>';
+                    grid.appendChild(cell);
+                    nodes.push(cell);
+                }
+                let dragging = false, seq = [], pointerPos = null;
+                function getCenter(idx) {
+                    const rect = padEl.getBoundingClientRect(), nr = nodes[idx].getBoundingClientRect();
+                    return { x: (nr.left + nr.width * 0.5) - rect.left, y: (nr.top + nr.height * 0.5) - rect.top };
+                }
+                function redraw() {
+                    svg.innerHTML = '';
+                    if (seq.length === 0) return;
+                    let pathD = '';
+                    seq.forEach((idx, k) => { const c = getCenter(idx); pathD += (k === 0 ? 'M ' : 'L ') + c.x.toFixed(1) + ' ' + c.y.toFixed(1) + ' '; });
+                    if (dragging && pointerPos) pathD += 'L ' + pointerPos.x.toFixed(1) + ' ' + pointerPos.y.toFixed(1);
+                    const glow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    glow.setAttribute('d', pathD); glow.setAttribute('fill', 'none'); glow.setAttribute('stroke', 'var(--theme-secondary)'); glow.setAttribute('stroke-width', '7'); glow.setAttribute('stroke-linecap', 'round'); glow.setAttribute('stroke-linejoin', 'round'); glow.setAttribute('stroke-opacity', '0.18');
+                    svg.appendChild(glow);
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', pathD); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'var(--theme-primary)'); path.setAttribute('stroke-width', '2.4'); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round'); path.setAttribute('stroke-opacity', '0.9');
+                    svg.appendChild(path);
+                }
+                function hitTest(clientX, clientY) {
+                    const rect = padEl.getBoundingClientRect();
+                    pointerPos = { x: clientX - rect.left, y: clientY - rect.top };
+                    nodes.forEach((n, idx) => {
+                        if (seq.includes(idx)) return;
+                        const nr = n.getBoundingClientRect();
+                        if (Math.hypot(clientX - (nr.left + nr.width * 0.5), clientY - (nr.top + nr.height * 0.5)) < (compact ? 18 : 22)) { seq.push(idx); n.classList.add('hit'); }
+                    });
+                    redraw();
+                }
+                function clearPad() { seq = []; nodes.forEach(n => n.classList.remove('hit')); svg.innerHTML = ''; }
+                padEl.addEventListener('pointerdown', e => { e.preventDefault(); clearPad(); dragging = true; padEl.setPointerCapture(e.pointerId); hitTest(e.clientX, e.clientY); });
+                padEl.addEventListener('pointermove', e => { if (dragging) hitTest(e.clientX, e.clientY); });
+                const finishDrag = () => { if (!dragging) return; dragging = false; pointerPos = null; redraw(); onComplete(seq.slice(), clearPad); };
+                padEl.addEventListener('pointerup', finishDrag);
+                padEl.addEventListener('pointercancel', finishDrag);
+                return { clear: clearPad };
+            }
+
+            function evaluateStrength() {
+                const seg1 = document.getElementById('str-seg-1'), seg2 = document.getElementById('str-seg-2'), seg3 = document.getElementById('str-seg-3'), lbl = document.getElementById('sec-strength-label');
+                let score = 0, text = 'Enter credentials', color = 'rgba(255,255,255,0.12)';
+                if (state.securityType === 'password') {
+                    const val = document.getElementById('setup-pass-input').value || '';
+                    if (val) {
+                        const hasMix = /[A-Z]/.test(val) && /[0-9!@#$%^&*]/.test(val);
+                        if (val.length < 6) { score = 1; text = 'Weak password'; color = 'var(--warn)'; }
+                        else if (val.length < 10 || !hasMix) { score = 2; text = 'Fair password'; color = 'var(--theme-secondary)'; }
+                        else { score = 3; text = 'Strong password'; color = 'var(--ok)'; }
+                    }
+                } else if (state.securityType === 'pin') {
+                    const val = setupPinFirst || '';
+                    if (val) {
+                        const bad = /^(\d)\1+$/.test(val) || '0123456789'.includes(val) || '9876543210'.includes(val);
+                        if (val.length < 4 || bad) { score = 1; text = 'Weak PIN'; color = 'var(--warn)'; }
+                        else if (val.length < 6) { score = 2; text = 'Fair PIN'; color = 'var(--theme-secondary)'; }
+                        else { score = 3; text = 'Strong PIN'; color = 'var(--ok)'; }
+                    }
+                } else if (state.securityType === 'pattern') {
+                    if (setupPatternSeq.length === 0) { score = 0; text = 'Draw pattern'; }
+                    else if (setupPatternSeq.length < 5) { score = 1; text = 'Weak pattern'; color = 'var(--warn)'; }
+                    else if (setupPatternSeq.length < 7) { score = 2; text = 'Fair pattern'; color = 'var(--theme-secondary)'; }
+                    else { score = 3; text = 'Strong pattern'; color = 'var(--ok)'; }
+                }
+                seg1.style.background = score >= 1 ? color : 'rgba(255,255,255,0.1)';
+                seg2.style.background = score >= 2 ? color : 'rgba(255,255,255,0.1)';
+                seg3.style.background = score >= 3 ? color : 'rgba(255,255,255,0.1)';
+                lbl.textContent = text;
+                lbl.style.color = score === 0 ? 'var(--text-muted)' : color;
+            }
+
+            function renderButtonLabel(targetEl, text, iconClass) {
+                if (!targetEl) return;
+                let html = '<span>';
+                for (let i = 0; i < text.length; i++) html += '<span class="btn-char" style="animation-delay:' + (i * 26) + 'ms;">' + (text[i] === ' ' ? '&nbsp;' : text[i]) + '</span>';
+                html += '</span><i class="fa-solid ' + iconClass + ' btn-arrow"></i>';
+                targetEl.innerHTML = html;
+            }
+
+            function attachLiquidOceanButton(btnEl) {
+                if (!btnEl) return;
+                let phaseTimer = null;
+                btnEl.addEventListener('mouseenter', () => {
+                    if (btnEl.classList.contains('is-clicking')) return;
+                    clearTimeout(phaseTimer);
+                    btnEl.classList.remove('wave-full'); btnEl.classList.add('wave-half');
+                    phaseTimer = setTimeout(() => { btnEl.classList.remove('wave-half'); btnEl.classList.add('wave-full'); }, 1450);
+                });
+                btnEl.addEventListener('mouseleave', () => {
+                    clearTimeout(phaseTimer);
+                    if (btnEl.classList.contains('is-clicking')) return;
+                    btnEl.classList.remove('wave-half', 'wave-full');
+                });
+            }
+
+            function playLiquidClickSequence(btnEl, onDone) {
+                btnEl.classList.add('is-clicking', 'wave-full');
+                btnEl.classList.remove('wave-half', 'clicked-sweep');
+                void btnEl.offsetWidth;
+                btnEl.classList.add('clicked-sweep');
+                setTimeout(() => {
+                    btnEl.classList.remove('clicked-sweep');
+                    onDone();
+                    setTimeout(() => { btnEl.classList.remove('is-clicking'); if (!btnEl.matches(':hover')) btnEl.classList.remove('wave-full', 'wave-half'); }, 140);
+                }, 580);
+            }
+
+            function setSetupStep(nextStep) {
+                currentStep = nextStep;
+                document.querySelectorAll('.setup-step').forEach(s => s.classList.toggle('active', parseInt(s.getAttribute('data-step'), 10) === currentStep));
+                document.querySelectorAll('.setup-dot').forEach(dot => {
+                    const num = parseInt(dot.getAttribute('data-seg'), 10);
+                    dot.classList.remove('done', 'current');
+                    if (num < currentStep) dot.classList.add('done');
+                    if (num === currentStep) dot.classList.add('current');
+                });
+                const backBtn = document.getElementById('setup-back-btn');
+                if (backBtn) backBtn.classList.toggle('hidden', currentStep === 1);
+                renderButtonLabel(document.getElementById('setup-next-label'), currentStep === 4 ? 'Finish' : 'Continue', currentStep === 4 ? 'fa-check' : 'fa-arrow-right');
+                if (currentStep === 2) renderRegionGrid();
+            }
+
+            function clearIntroTimers() { introTimers.forEach(t => clearTimeout(t)); introTimers = []; }
+
+            function expandIntroToMain() {
+                const card = document.getElementById('setup-card'), introStage = document.getElementById('setup-intro-stage'), mainShell = document.getElementById('setup-main-shell');
+                introStage.classList.add('fading-out');
+                introTimers.push(setTimeout(() => {
+                    introStage.classList.add('gone');
+                    mainShell.classList.remove('hidden-main');
+                    setSetupStep(1);
+                    card.style.width = '534px';
+                    card.style.height = 'auto';
+                    card.classList.remove('intro-compact');
+                    void card.offsetHeight;
+                    requestAnimationFrame(() => mainShell.classList.add('visible-main'));
+                    introTimers.push(setTimeout(() => { card.style.width = ''; card.style.height = ''; }, 700));
+                }, 320));
+            }
+
+            function playSetupIntro() {
+                clearIntroTimers();
+                const card = document.getElementById('setup-card'), introStage = document.getElementById('setup-intro-stage'), mainShell = document.getElementById('setup-main-shell'), l1 = document.getElementById('intro-line-1'), l2 = document.getElementById('intro-line-2');
+                card.style.width = ''; card.style.height = ''; card.classList.add('intro-compact');
+                introStage.classList.remove('gone', 'fading-out');
+                mainShell.classList.add('hidden-main'); mainShell.classList.remove('visible-main');
+                l1.classList.remove('show', 'leave'); l2.classList.remove('show', 'leave');
+                introTimers.push(setTimeout(() => l1.classList.add('show'), 280));
+                introTimers.push(setTimeout(() => { l1.classList.add('leave'); l2.classList.add('show'); }, 1350));
+                introTimers.push(setTimeout(expandIntroToMain, 2550));
+            }
+
+            function skipIntroImmediately() {
+                clearIntroTimers();
+                const card = document.getElementById('setup-card');
+                card.style.width = ''; card.style.height = ''; card.classList.remove('intro-compact');
+                document.getElementById('setup-intro-stage').classList.add('gone');
+                const mainShell = document.getElementById('setup-main-shell');
+                mainShell.classList.remove('hidden-main'); mainShell.classList.add('visible-main');
+                setSetupStep(1);
+            }
+
+            function completeSetup(skipped) {
+                if (skipped) {
+                    state.username = (document.getElementById('setup-username').value || '').trim() || state.username || 'User';
+                    state.timezone = state.timezone || initialTz;
+                    state.securityEnabled = false;
+                    state.secret = '';
+                } else {
+                    state.username = (document.getElementById('setup-username').value || '').trim() || 'User';
+                }
+                if (!state.backdrop || state.backdrop === 'silk' || state.backdrop === 'velvet') {
+                    state.backdrop = 'wallpaper';
+                }
+                state.setupCompleted = true;
+                saveState();
+                redirectToOSHome();
+            }
+
+            function initAmbientCanvas() {
+                const canvas = document.getElementById('ambient-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                let w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight, t = 0;
+                const pointer = { x: w * 0.5, y: h * 0.5, tx: w * 0.5, ty: h * 0.5 };
+                const fieldStars = [];
+                for (let i = 0; i < 48; i++) fieldStars.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.1, phase: Math.random() * Math.PI * 2, speed: 0.5 + Math.random() * 1.0 });
+                const meteors = [];
+                let meteorTimer = 0;
+                function spawnMeteor() {
+                    const startX = w * (0.25 + Math.random() * 0.8), startY = h * (-0.04 + Math.random() * 0.34), angle = Math.PI * (0.72 + Math.random() * 0.1), spd = 8.2 + Math.random() * 4.8;
+                    meteors.push({ x: startX, y: startY, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, len: 112 + Math.random() * 82, life: 0, maxLife: 56 + Math.random() * 30 });
+                }
+                spawnMeteor();
+                window.addEventListener('resize', () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
+                window.addEventListener('mousemove', e => { pointer.tx = e.clientX; pointer.ty = e.clientY; });
+
+                function draw() {
+                    t += 0.008;
+                    pointer.x += (pointer.tx - pointer.x) * 0.045;
+                    pointer.y += (pointer.ty - pointer.y) * 0.045;
+                    ctx.fillStyle = '#050507'; ctx.fillRect(0, 0, w, h);
+                    const px = (pointer.x / Math.max(1, w) - 0.5) * 34, py = (pointer.y / Math.max(1, h) - 0.5) * 34;
+
+                    const nebulaA = ctx.createRadialGradient(w * 0.28 + px * 0.3, h * 0.25 + py * 0.3, 10, w * 0.28 + px * 0.3, h * 0.25 + py * 0.3, Math.max(w, h) * 0.55);
+                    nebulaA.addColorStop(0, 'rgba(255,255,255,0.048)'); nebulaA.addColorStop(1, 'rgba(5,5,7,0)');
+                    ctx.fillStyle = nebulaA; ctx.fillRect(0, 0, w, h);
+
+                    for (let i = 0; i < fieldStars.length; i++) {
+                        const s = fieldStars[i], sx = s.x * w + px * 0.14, sy = s.y * h + py * 0.14;
+                        const tw = 0.14 + 0.26 * (0.5 + 0.5 * Math.sin(t * s.speed * 3 + s.phase));
+                        ctx.beginPath(); ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(255, 255, 255, ' + tw.toFixed(3) + ')'; ctx.fill();
+                    }
+
+                    meteorTimer++;
+                    if (meteorTimer > 48) { meteorTimer = 0; if (meteors.length < 3) spawnMeteor(); }
+                    for (let i = meteors.length - 1; i >= 0; i--) {
+                        const m = meteors[i];
+                        m.x += m.vx; m.y += m.vy; m.life++;
+                        const prog = m.life / m.maxLife, c = Math.max(0, Math.min(1, prog < 0.2 ? prog * 5 : (1 - prog) * 1.25));
+                        const spdNorm = Math.hypot(m.vx, m.vy), tailX = m.x - (m.vx / spdNorm) * m.len, tailY = m.y - (m.vy / spdNorm) * m.len;
+                        const coreGrad = ctx.createLinearGradient(tailX, tailY, m.x, m.y);
+                        coreGrad.addColorStop(0, 'rgba(255,255,255,0)');
+                        coreGrad.addColorStop(1, 'rgba(255, 255, 255, ' + (c * 0.94).toFixed(3) + ')');
+                        ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(m.x, m.y);
+                        ctx.strokeStyle = coreGrad; ctx.lineWidth = 1.9; ctx.lineCap = 'round'; ctx.stroke();
+                        if (m.life >= m.maxLife || m.x < -140 || m.y > h + 140) meteors.splice(i, 1);
+                    }
+                    requestAnimationFrame(draw);
+                }
+                requestAnimationFrame(draw);
+            }
+
+            function updateFormatSelection(is24h) {
+                state.use24h = is24h;
+                document.getElementById('card-format-normal').classList.toggle('selected', !is24h);
+                document.getElementById('card-format-military').classList.toggle('selected', is24h);
+                const slider = document.getElementById('format-slider-bg');
+                if (slider) slider.style.transform = is24h ? 'translateX(calc(100% + 12px))' : 'translateX(0)';
+                updateAllClocks();
+            }
+
+            function setSecurityAskState(enabled, withLockAnimation) {
+                state.securityEnabled = enabled;
+                const badge = document.getElementById('setup-padlock-badge'), askStage = document.getElementById('sec-stage-ask'), cfgStage = document.getElementById('sec-stage-config'), askSlider = document.getElementById('sec-ask-slider'), overlay = document.getElementById('sec-lock-overlay');
+                if (askSlider) askSlider.style.transform = enabled ? 'translateX(calc(100% + 12px))' : 'translateX(0)';
+                document.getElementById('btn-sec-skip').classList.toggle('selected', !enabled);
+                document.getElementById('btn-sec-enable').classList.toggle('selected', enabled);
+                if (enabled) {
+                    if (withLockAnimation && overlay) {
+                        overlay.classList.remove('snapping'); overlay.classList.add('unlocked', 'active');
+                        setTimeout(() => { overlay.classList.remove('unlocked'); overlay.classList.add('snapping'); }, 300);
+                        setTimeout(() => { badge.classList.remove('unlocked'); askStage.classList.remove('active'); cfgStage.classList.add('active'); evaluateStrength(); }, 660);
+                        setTimeout(() => overlay.classList.remove('active', 'snapping'), 840);
+                    } else {
+                        badge.classList.remove('unlocked'); askStage.classList.remove('active'); cfgStage.classList.add('active'); evaluateStrength();
+                    }
+                } else {
+                    badge.classList.add('unlocked'); cfgStage.classList.remove('active'); askStage.classList.add('active');
+                }
+            }
+
+            function setSecurityType(type) {
+                state.securityType = type;
+                const idx = type === 'pin' ? 1 : type === 'pattern' ? 2 : 0;
+                const slider = document.getElementById('sec-tab-slider');
+                if (slider) slider.style.transform = 'translateX(' + (idx * 100) + '%)';
+                document.querySelectorAll('#sec-type-tabs .sec-tab-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-sectype') === type));
+                document.getElementById('sec-panel-password').style.display = type === 'password' ? 'flex' : 'none';
+                document.getElementById('sec-panel-pin').style.display = type === 'pin' ? 'flex' : 'none';
+                document.getElementById('sec-panel-pattern').style.display = type === 'pattern' ? 'flex' : 'none';
+                setSetupSecError(''); evaluateStrength();
+            }
+
+            function bindEvents(avatarCropper) {
+                document.getElementById('setup-username').addEventListener('input', e => {
+                    state.username = (e.target.value || '').trim() || 'User';
+                    renderPfpEverywhere(); updateAllClocks();
+                });
+
+                const openPfpPicker = () => { const inp = document.getElementById('pfp-file-input'); inp.value = ''; inp.click(); };
+                document.getElementById('setup-pfp-circle').addEventListener('click', openPfpPicker);
+                document.getElementById('setup-pfp-choose').addEventListener('click', openPfpPicker);
+                document.getElementById('setup-pfp-clear').addEventListener('click', () => { state.pfpDataUrl = ''; renderPfpEverywhere(); });
+
+                document.getElementById('pfp-file-input').addEventListener('change', e => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = ev => avatarCropper.open(ev.target.result);
+                    reader.readAsDataURL(file);
+                });
+
+                document.getElementById('region-search-input').addEventListener('input', renderRegionGrid);
+                document.querySelectorAll('#continent-pills .continent-pill').forEach(pill => {
+                    pill.addEventListener('click', () => {
+                        activeContinent = pill.getAttribute('data-cont');
+                        document.querySelectorAll('#continent-pills .continent-pill').forEach(p => p.classList.toggle('active', p === pill));
+                        renderRegionGrid();
+                    });
+                });
+
+                document.querySelectorAll('[data-format]').forEach(card => card.addEventListener('click', () => updateFormatSelection(card.getAttribute('data-format') === '24h')));
+                document.getElementById('btn-sec-skip').addEventListener('click', () => setSecurityAskState(false, false));
+                document.getElementById('btn-sec-enable').addEventListener('click', () => setSecurityAskState(true, true));
+                document.getElementById('btn-sec-back-ask').addEventListener('click', () => setSecurityAskState(false, false));
+                document.querySelectorAll('#sec-type-tabs .sec-tab-btn').forEach(btn => btn.addEventListener('click', () => setSecurityType(btn.getAttribute('data-sectype'))));
+                document.getElementById('setup-pass-input').addEventListener('input', () => { setSetupSecError(''); evaluateStrength(); });
+
+                const setupPatternCtrl = attachInteractivePatternPad(document.getElementById('setup-pattern-pad'), false, seq => {
+                    setupPatternSeq = seq;
+                    document.getElementById('setup-pattern-status').textContent = seq.length + ' dots connected';
+                    setSetupSecError(''); evaluateStrength();
+                });
+
+                document.getElementById('clear-setup-pattern').addEventListener('click', () => {
+                    setupPatternSeq = []; setupPatternCtrl.clear();
+                    document.getElementById('setup-pattern-status').textContent = 'Drag to draw pattern';
+                    evaluateStrength();
+                });
+
+                document.getElementById('toggle-setup-pass').addEventListener('click', () => {
+                    const btn = document.getElementById('toggle-setup-pass'), inp = document.getElementById('setup-pass-input'), conf = document.getElementById('setup-pass-confirm');
+                    const revealed = inp.type === 'password';
+                    inp.type = revealed ? 'text' : 'password'; conf.type = revealed ? 'text' : 'password';
+                    btn.classList.toggle('revealed', revealed);
+                });
+
+                document.getElementById('setup-back-btn').addEventListener('click', () => { if (currentStep > 1) setSetupStep(currentStep - 1); });
+
+                const nextBtn = document.getElementById('setup-next-btn');
+                attachLiquidOceanButton(nextBtn);
+                nextBtn.addEventListener('click', () => {
+                    if (nextBtn.classList.contains('is-clicking')) return;
+                    if (currentStep === 4 && state.securityEnabled) {
+                        if (state.securityType === 'password') {
+                            const p1 = document.getElementById('setup-pass-input').value, p2 = document.getElementById('setup-pass-confirm').value;
+                            if (!p1) { setSetupSecError('Enter a password'); return; }
+                            if (p1 !== p2) { setSetupSecError('Passwords do not match'); return; }
+                            state.secret = p1;
+                        } else if (state.securityType === 'pin') {
+                            if (setupPinFirst.length < 4) { setSetupSecError('Enter at least 4 digits'); return; }
+                            if (!setupPinMatched) {
+                                if (setupPinStage === 'first') {
+                                    setupPinStage = 'confirm'; setupPinConfirm = ''; setupPinJustConfirmed = false;
+                                    initSetupPinKeypad(); setSetupSecError('Confirm your PIN');
+                                } else setSetupSecError('Finish confirming PIN');
+                                return;
+                            }
+                            state.secret = setupPinFirst;
+                        } else if (state.securityType === 'pattern') {
+                            if (setupPatternSeq.length < 4) { setSetupSecError('Connect at least 4 dots'); return; }
+                            state.secret = setupPatternSeq.join('-');
+                        }
+                        setSetupSecError('');
+                    } else if (currentStep === 4) state.secret = '';
+
+                    playLiquidClickSequence(nextBtn, () => { if (currentStep < 4) setSetupStep(currentStep + 1); else completeSetup(false); });
+                });
+
+                document.getElementById('setup-skip-btn').addEventListener('click', () => completeSetup(true));
+                document.getElementById('setup-intro-stage').addEventListener('click', skipIntroImmediately);
+            }
+
+            function init() {
+                loadSavedState(); renderAllLogos(); initAmbientCanvas(); initSetupPinKeypad();
+                warmDefaultVideos();
+                const avatarCropper = initAvatarCropper();
+                bindEvents(avatarCropper);
+                document.body.setAttribute('data-theme', state.theme || 'obsidian');
+                document.getElementById('setup-username').value = state.username === 'User' ? '' : state.username;
+                renderPfpEverywhere(); updateFormatSelection(state.use24h);
+                playSetupIntro();
+                updateAllClocks();
+                setInterval(updateAllClocks, 1000);
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>

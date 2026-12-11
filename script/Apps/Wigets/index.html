@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Widget Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      outline: none;
+    }
+
+    body {
+      background: #0e0e11;
+      color: #e4e4e7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .top-bar {
+      height: 46px;
+      background: #141418;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #8b8b94;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      color: #ffffff;
+      background: #1c1c22;
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background: #22222a;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: #71717a;
+    }
+
+    .text-box, .select-box {
+      background: #09090b;
+      border: 1px solid #27272f;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 5px;
+    }
+
+    .text-box {
+      width: 140px;
+    }
+
+    .btn-add {
+      background: #f4f4f5;
+      color: #09090b;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-add:hover {
+      background: #ffffff;
+    }
+
+    .btn-del {
+      background: #2a1515;
+      color: #f87171;
+      border: 1px solid #4a2020;
+      font-family: inherit;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-del:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .view-screen {
+      display: none;
+      flex: 1;
+      height: calc(100vh - 46px);
+      overflow: hidden;
+    }
+
+    .view-screen.active {
+      display: flex;
+    }
+
+    .split-layout {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+
+    .editor-section {
+      width: 52%;
+      height: 100%;
+      display: flex;
+      background: #0c0c0e;
+      position: relative;
+    }
+
+    .line-numbers {
+      width: 44px;
+      padding: 14px 8px 14px 0;
+      text-align: right;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 20px;
+      color: #3f3f46;
+      background: #0c0c0e;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .code-wrapper {
+      position: relative;
+      flex: 1;
+      height: 100%;
+    }
+
+    .code-highlight, .code-editor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 20px;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      border: none;
+    }
+
+    .code-highlight {
+      pointer-events: none;
+      color: #a1a1aa;
+      background: transparent;
+      z-index: 1;
+    }
+
+    .code-editor {
+      color: transparent;
+      background: transparent;
+      caret-color: #ffffff;
+      resize: none;
+      z-index: 2;
+    }
+
+    .hl-tag { color: #e06c75; }
+    .hl-attr { color: #d19a66; }
+    .hl-str { color: #98c379; }
+    .hl-kw { color: #c678dd; }
+    .hl-num { color: #61afef; }
+
+    .preview-section {
+      flex: 1;
+      height: 100%;
+      background: #070709;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+    }
+
+    .active-list-wrap {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      max-width: 800px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .group-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #71717a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 18px 0 8px 0;
+    }
+
+    .group-title:first-child {
+      margin-top: 0;
+    }
+
+    .widget-row {
+      background: #141418;
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .widget-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .where-tag {
+      background: #202028;
+      color: #a1a1aa;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .widget-name {
+      font-size: 13px;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .empty-state {
+      padding: 36px 0;
+      text-align: center;
+      color: #52525b;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <button class="tab-btn active" onclick="showScreen('code')">Code</button>
+      <button class="tab-btn" onclick="showScreen('active')">Active Widgets</button>
+    </div>
+
+    <div class="top-right">
+      <span class="field-label">Name</span>
+      <input type="text" class="text-box" id="widgt-name" value="My Widget">
+
+      <span class="field-label">Where</span>
+      <select class="select-box" id="widgt-target">
+        <option value="desktop">Desktop</option>
+        <option value="lock">Lock Screen</option>
+        <option value="dock">Dock</option>
+      </select>
+
+      <button class="btn-add" onclick="addWidget()">Add Widget</button>
+    </div>
+  </div>
+
+  <div class="view-screen active" id="view-code">
+    <div class="split-layout">
+      <div class="editor-section">
+        <div class="line-numbers" id="line-numbrs">1</div>
+        <div class="code-wrapper">
+          <pre class="code-highlight" id="code-hl" aria-hidden="true"><code id="code-render"></code></pre>
+          <textarea class="code-editor" id="code-inp" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="preview-section">
+        <iframe class="preview-frame" id="prv-frame" sandbox="allow-scripts allow-modals"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="view-screen" id="view-active">
+    <div class="active-list-wrap" id="active-items-box"></div>
+  </div>
+
+  <script>
+    let sysData = { customWidgets: { desktop: [], lock: [], dock: null } };
+    let debunceTimer;
+
+    const codeInp = document.getElementById('code-inp');
+    const codeRender = document.getElementById('code-render');
+    const codeHl = document.getElementById('code-hl');
+    const lineNumbrs = document.getElementById('line-numbrs');
+    const prvFrame = document.getElementById('prv-frame');
+
+    const defaultCode = `<div style="background:#18181b; border-radius:12px; padding:16px; width:180px; text-align:center; color:#fff;">
+  <div id="clock" style="font-size:26px; font-weight:700;">00:00</div>
+  <div style="font-size:11px; color:#71717a; margin-top:4px;">Clock Widget</div>
+</div>
+
+<script>
+  function runClock() {
+    const d = new Date();
+    document.getElementById('clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  runClock();
+  setInterval(runClock, 1000);
+<\/script>`;
+
+    function escapeHtml(raw) {
+      return raw
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function colorize(code) {
+      let t = escapeHtml(code);
+      t = t.replace(/(&lt;\/?)([a-zA-Z0-9\-]+)/g, '$1<span class="hl-tag">$2</span>');
+      t = t.replace(/([a-zA-Z\-]+)=/g, '<span class="hl-attr">$1</span>=');
+      t = t.replace(/(".*?"|'.*?'|`.*?`)/g, '<span class="hl-str">$1</span>');
+      t = t.replace(/\b(function|const|let|var|return|if|else|document|window|new)\b/g, '<span class="hl-kw">$1</span>');
+      t = t.replace(/\b(\d+)\b/g, '<span class="hl-num">$1</span>');
+      return t + '\n';
+    }
+
+    function updateCodeView() {
+      const val = codeInp.value;
+      codeRender.innerHTML = colorize(val);
+
+      const lines = val.split('\n').length;
+      let lineList = '';
+      for (let i = 1; i <= lines; i++) {
+        lineList += i + '\n';
+      }
+      lineNumbrs.textContent = lineList;
+    }
+
+    codeInp.addEventListener('input', () => {
+      updateCodeView();
+      clearTimeout(debunceTimer);
+      debunceTimer = setTimeout(renderSandbox, 250);
+    });
+
+    codeInp.addEventListener('scroll', () => {
+      codeHl.scrollTop = codeInp.scrollTop;
+      codeHl.scrollLeft = codeInp.scrollLeft;
+      lineNumbrs.scrollTop = codeInp.scrollTop;
+    });
+
+    codeInp.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = codeInp.selectionStart;
+        const end = codeInp.selectionEnd;
+        codeInp.value = codeInp.value.substring(0, start) + '  ' + codeInp.value.substring(end);
+        codeInp.selectionStart = codeInp.selectionEnd = start + 2;
+        updateCodeView();
+        clearTimeout(debunceTimer);
+        debunceTimer = setTimeout(renderSandbox, 250);
+      }
+    });
+
+    function renderSandbox() {
+      const src = codeInp.value;
+      const doc = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: transparent;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+${src}
+</body>
+</html>`;
+      prvFrame.srcdoc = doc;
+    }
+
+    function showScreen(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', (tab === 'code' && i === 0) || (tab === 'active' && i === 1));
+      });
+      document.getElementById('view-code').classList.toggle('active', tab === 'code');
+      document.getElementById('view-active').classList.toggle('active', tab === 'active');
+      if (tab === 'active') {
+        renderActiveItems();
+      }
+    }
+
+    function addWidget() {
+      const name = document.getElementById('widgt-name').value.trim() || 'My Widget';
+      const target = document.getElementById('widgt-target').value;
+      const code = codeInp.value.trim();
+
+      if (!code) return;
+
+      window.parent.postMessage({
+        type: 'ADD_WIDGET',
+        target: target,
+        widgetData: {
+          title: name,
+          html: code,
+          x: 50,
+          y: 50
+        }
+      }, '*');
+
+      window.parent.postMessage({
+        type: 'NOTI',
+        title: 'Widget Added',
+        body: name + ' added to ' + target,
+        appId: 'settings'
+      }, '*');
+
+      showScreen('active');
+    }
+
+    function deleteWidget(id) {
+      window.parent.postMessage({
+        type: 'REMOVE_WIDGET',
+        widgetId: id
+      }, '*');
+    }
+
+    function renderActiveItems() {
+      const container = document.getElementById('active-items-box');
+      container.innerHTML = '';
+
+      const w = sysData.customWidgets || { desktop: [], lock: [], dock: null };
+      const total = (w.desktop ? w.desktop.length : 0) + (w.lock ? w.lock.length : 0) + (w.dock ? 1 : 0);
+
+      if (total === 0) {
+        container.innerHTML = '<div class="empty-state">No active widgets right now.</div>';
+        return;
+      }
+
+      function buildList(title, items, where) {
+        if (!items || items.length === 0) return;
+        const h = document.createElement('div');
+        h.className = 'group-title';
+        h.textContent = title;
+        container.appendChild(h);
+
+        items.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'widget-row';
+
+          const left = document.createElement('div');
+          left.className = 'widget-meta';
+
+          const tag = document.createElement('span');
+          tag.className = 'where-tag';
+          tag.textContent = where;
+
+          const n = document.createElement('span');
+          n.className = 'widget-name';
+          n.textContent = item.title || 'Widget';
+
+          left.appendChild(tag);
+          left.appendChild(n);
+
+          const del = document.createElement('button');
+          del.className = 'btn-del';
+          del.textContent = 'Delete';
+          del.onclick = () => deleteWidget(item.id);
+
+          row.appendChild(left);
+          row.appendChild(del);
+          container.appendChild(row);
+        });
+      }
+
+      buildList('Desktop', w.desktop, 'desktop');
+      buildList('Lock Screen', w.lock, 'lock');
+      if (w.dock) {
+        buildList('Dock', [w.dock], 'dock');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (!e.data) return;
+      if (e.data.type === 'SYS_STATE_RESPONSE' || e.data.type === 'SYS_STATE_SYNC') {
+        if (e.data.data) {
+          sysData = e.data.data;
+          if (document.getElementById('view-active').classList.contains('active')) {
+            renderActiveItems();
+          }
+        }
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      codeInp.value = defaultCode;
+      updateCodeView();
+      renderSandbox();
+      window.parent.postMessage({ type: 'GET_SYS_STATE' }, '*');
+    });
+  </script>
+</body>
+</html>
