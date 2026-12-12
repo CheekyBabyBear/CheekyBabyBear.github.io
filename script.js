@@ -119,6 +119,17 @@ try {
     THIRD_PARTY_APPS = {};
 }
 
+// Open an already-installed Blooket Hacks in its own tab instead of through a proxy or a blocked frame.
+// Blooket's site refuses to be shown inside another page, and its sign-in breaks through a proxy.
+(function () {
+    let app = THIRD_PARTY_APPS['blooket_hacks'];
+    let tabPath = 'script/Apps/Shortcuts/open.html?url=https%3A%2F%2Fblooketbot.schoolcheats.net%2F&name=Blooket%20Hacks&mode=tab';
+    if (app && app.path !== tabPath && /schoolcheats\.net/.test(app.path || '')) {
+        app.path = tabPath;
+        try { localStorage.setItem('figure_3rd_party_apps', JSON.stringify(THIRD_PARTY_APPS)); } catch (e) {}
+    }
+})();
+
 // Point Minecraft apps installed from the old App Store listing at the new launcher (Horizon 26.3).
 (function () {
     let moved = false;
