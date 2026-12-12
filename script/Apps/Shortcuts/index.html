@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom Shortcuts</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 24px 60px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .sub { color: #8a8a8a; font-size: 14px; margin: 0 0 24px; line-height: 1.5; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab { background: #111; border: 1px solid #262626; color: #bbb; border-radius: 999px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  .tab.active { background: #fff; color: #000; border-color: #fff; font-weight: 600; }
+  .panel { display: none; background: #0d0d0d; border: 1px solid #1f1f1f; border-radius: 14px; padding: 22px; }
+  .panel.active { display: block; }
+  .panel h2 { margin: 0 0 6px; font-size: 18px; }
+  .panel p.note { color: #8a8a8a; font-size: 13px; line-height: 1.55; margin: 0 0 18px; }
+  label { display: block; font-size: 11px; letter-spacing: 1px; color: #888; font-weight: 700; margin: 14px 0 6px; }
+  input[type=text], input[type=url] { width: 100%; background: #050505; border: 1px solid #2a2a2a; color: #fff; border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 14px; }
+  .check { display: flex; gap: 8px; align-items: center; margin-top: 14px; font-size: 13px; color: #bbb; }
+  .radios { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: #ccc; margin-top: 4px; }
+  .radios label { display: flex; gap: 6px; align-items: center; font-size: 13px; letter-spacing: 0; color: #ccc; font-weight: 400; margin: 0; }
+  button { background: #1b1b1b; color: #ddd; border: 1px solid #2e2e2e; border-radius: 8px; padding: 9px 16px; font: inherit; font-size: 13px; cursor: pointer; }
+  button.primary { background: #fff; color: #000; border-color: #fff; font-weight: 700; margin-top: 18px; }
+  .msg { font-size: 13px; margin-top: 12px; min-height: 18px; }
+  .msg.ok { color: #7ee2a8; } .msg.bad { color: #ff8f8f; }
+  .hint { color: #6f6f6f; font-size: 12px; margin-top: 6px; line-height: 1.5; }
+  code { background: #161616; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Custom Shortcuts</h1>
+  <p class="sub">Make your own apps. A web shortcut opens a website as an app. A cloud app runs a game or program on your gaming PC through Nexus Client, so nothing runs on this device.</p>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="web">Web shortcut</button>
+    <button class="tab" data-tab="cloud">Cloud app (Nexus)</button>
+    <button class="tab" data-tab="gfn">GeForce NOW game</button>
+    <button class="tab" data-tab="nexus">Nexus address</button>
+  </div>
+
+  <div class="panel active" id="p-web">
+    <h2>Web shortcut</h2>
+    <p class="note">Opens a website inside Figure OS. Some sites refuse to be shown inside another page, so tick the box to have it open in its own tab instead.</p>
+    <label>NAME</label><input type="text" id="w-name" maxlength="40" placeholder="Chess.com">
+    <label>WEB ADDRESS</label><input type="url" id="w-url" placeholder="https://www.example.com">
+    <label>ICON ADDRESS (OPTIONAL)</label><input type="url" id="w-icon" placeholder="Leave empty to use the site's icon">
+    <div class="check"><input type="checkbox" id="w-tab"><span>Open in its own tab</span></div>
+    <button class="primary" id="w-add">Add to Figure OS</button>
+    <div class="msg" id="w-msg"></div>
+  </div>
+
+  <div class="panel" id="p-cloud">
+    <h2>Cloud app through Nexus Client</h2>
+    <p class="note">Starts a game, or opens the whole Windows desktop, on your Nexus PC. A Steam game has to be installed on that PC. Any other game needs an ID set on the PC first.</p>
+    <label>NAME</label><input type="text" id="c-name" maxlength="40" placeholder="Red Dead Redemption 2">
+    <label>WHAT TO OPEN</label>
+    <div class="radios">
+      <label><input type="radio" name="c-kind" value="steam" checked> A Steam game</label>
+      <label><input type="radio" name="c-kind" value="game"> A game by ID</label>
+      <label><input type="radio" name="c-kind" value="desktop"> The whole PC (desktop)</label>
+    </div>
+    <div id="c-steam">
+      <label>STEAM STORE LINK OR APP ID</label><input type="text" id="c-id" placeholder="https://store.steampowered.com/app/1174180/ or 1174180">
+      <div class="hint">Open the game's page on the Steam store and copy its address. The number after <code>/app/</code> is the app ID.</div>
+    </div>
+    <div id="c-game" style="display:none">
+      <label>GAME ID</label><input type="text" id="c-gid" maxlength="32" placeholder="undertale">
+      <div class="hint">Set the ID on your PC first: <code>nexus-host-agent games add undertale "E:\Games\Undertale\UNDERTALE.exe" Undertale</code>. Lowercase letters, digits and dashes.</div>
+    </div>
+    <label>ICON ADDRESS (OPTIONAL)</label><input type="url" id="c-icon" placeholder="Leave empty to use the Steam picture">
+    <button class="primary" id="c-add">Add to Figure OS</button>
+    <div class="msg" id="c-msg"></div>
+  </div>
+
+  <div class="panel" id="p-gfn">
+    <h2>GeForce NOW game</h2>
+    <p class="note">Adds one GeForce NOW game as its own app. In GeForce NOW, open the game and copy the page's address. It opens in its own tab, since GeForce NOW doesn't run inside other pages.</p>
+    <label>NAME</label><input type="text" id="g-name" maxlength="40" placeholder="Fortnite">
+    <label>GEFORCE NOW LINK</label><input type="url" id="g-url" placeholder="https://play.geforcenow.com/...">
+    <label>ICON ADDRESS (OPTIONAL)</label><input type="url" id="g-icon" placeholder="Leave empty to use the GeForce NOW icon">
+    <button class="primary" id="g-add">Add to Figure OS</button>
+    <div class="msg" id="g-msg"></div>
+  </div>
+
+  <div class="panel" id="p-nexus">
+    <h2>Your Nexus address</h2>
+    <p class="note">Every cloud app uses this address. It's the address you open Nexus Client at, like <code>https://nexus-client.your-tailnet.ts.net</code>.</p>
+    <label>NEXUS ADDRESS</label><input type="url" id="n-url" placeholder="https://nexus-client.your-tailnet.ts.net">
+    <button class="primary" id="n-save">Save</button>
+    <div class="msg" id="n-msg"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var NEXUS_KEY = 'figure_nexus_url';
+  var $ = function (id) { return document.getElementById(id); };
+
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.onclick = function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function (x) { x.classList.remove('active'); });
+      t.classList.add('active');
+      $('p-' + t.dataset.tab).classList.add('active');
+    };
+  });
+
+  function httpsUrl(v, allowHttp) {
+    try {
+      v = String(v || '').trim();
+      if (!v) return null;
+      if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+      var u = new URL(v);
+      if (u.protocol === 'https:' || (allowHttp && u.protocol === 'http:')) return u.href;
+    } catch (e) {}
+    return null;
+  }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'app'; }
+  function letterIcon(name) {
+    var ch = (String(name).trim()[0] || '?').toUpperCase().replace(/[<>&"']/g, '?');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" rx="56" fill="#1f1f2b"/><text x="128" y="168" font-family="Arial,sans-serif" font-size="128" font-weight="700" fill="#fff" text-anchor="middle">' + ch + '</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function say(id, text, ok) { var m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'bad'); }
+  function install(id, title, path, icon) {
+    window.parent.postMessage({ type: 'INSTALL_APP', appData: {
+      id: id, title: title, path: path, icon: icon, pinned: false, FULlscreen: true, perms: ['css', 'js', 'wallpaper']
+    } }, '*');
+  }
+  function newId(name) { return 'sc-' + slug(name) + '-' + Math.random().toString(36).slice(2, 7); }
+
+  // Web shortcut
+  $('w-add').onclick = function () {
+    var name = $('w-name').value.trim();
+    var url = httpsUrl($('w-url').value, true);
+    if (!name) return say('w-msg', 'Give the shortcut a name.');
+    if (!url) return say('w-msg', 'Enter a web address that starts with https://');
+    var icon = httpsUrl($('w-icon').value) || ('https://www.google.com/s2/favicons?domain=' + encodeURIComponent(new URL(url).hostname) + '&sz=256');
+    var path = 'script/Apps/Shortcuts/open.html?url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(name) + ($('w-tab').checked ? '&mode=tab' : '');
+    install(newId(name), name, path, icon);
+    say('w-msg', name + ' was added to Figure OS.', true);
+  };
+
+  // Cloud app through Nexus
+  function kind() { return document.querySelector('input[name="c-kind"]:checked').value; }
+  document.querySelectorAll('input[name="c-kind"]').forEach(function (r) {
+    r.onchange = function () {
+      $('c-steam').style.display = kind() === 'steam' ? 'block' : 'none';
+      $('c-game').style.display = kind() === 'game' ? 'block' : 'none';
+    };
+  });
+  function steamId(v) {
+    v = String(v || '').trim();
+    var m = v.match(/\/app\/(\d{1,20})/) || v.match(/^(\d{1,20})$/);
+    return m ? m[1] : null;
+  }
+  $('c-add').onclick = function () {
+    var name = $('c-name').value.trim();
+    if (!name) return say('c-msg', 'Give the cloud app a name.');
+    var launch, icon = httpsUrl($('c-icon').value), steamPic = null;
+    if (kind() === 'steam') {
+      var id = steamId($('c-id').value);
+      if (!id) return say('c-msg', 'Paste the Steam store link, or the number after /app/ in it.');
+      launch = 'steam:' + id;
+      steamPic = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/header.jpg';
+    } else if (kind() === 'game') {
+      var gid = $('c-gid').value.trim().toLowerCase();
+      if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(gid)) return say('c-msg', 'The game ID can use lowercase letters, digits and dashes, like undertale or fnaf-sotm.');
+      launch = 'game:' + gid;
+    } else {
+      launch = 'desktop';
+    }
+    var path = 'script/Apps/Nexus/index.html?launch=' + encodeURIComponent(launch) + '&name=' + encodeURIComponent(name);
+    function finish(pic) {
+      install(newId(name), name, path, pic);
+      var hasNexus = false; try { hasNexus = !!localStorage.getItem(NEXUS_KEY); } catch (e) {}
+      say('c-msg', name + ' was added to Figure OS.' + (hasNexus ? '' : ' The first time you open it, it asks for your Nexus address.'), true);
+    }
+    if (icon || !steamPic) return finish(icon || letterIcon(name));
+    // Newer Steam games keep their picture somewhere else, so check it loads before using it.
+    var img = new Image(), done = false;
+    img.onload = function () { if (!done) { done = true; finish(steamPic); } };
+    img.onerror = function () { if (!done) { done = true; finish(letterIcon(name)); } };
+    setTimeout(function () { if (!done) { done = true; finish(letterIcon(name)); } }, 5000);
+    img.src = steamPic;
+  };
+
+  // GeForce NOW game
+  $('g-add').onclick = function () {
+    var name = $('g-name').value.trim();
+    var url = httpsUrl($('g-url').value);
+    if (!name) return say('g-msg', 'Give the game a name.');
+    if (!url || !/(^|\.)geforcenow\.com$|(^|\.)nvidia\.com$/.test(new URL(url).hostname)) return say('g-msg', 'Paste a GeForce NOW link, starting with https://play.geforcenow.com');
+    var icon = httpsUrl($('g-icon').value) || 'https://www.google.com/s2/favicons?domain=play.geforcenow.com&sz=256';
+    var path = 'script/Apps/Shortcuts/open.html?url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(name) + '&mode=tab';
+    install(newId(name), name, path, icon);
+    say('g-msg', name + ' was added to Figure OS.', true);
+  };
+
+  // Nexus address
+  try { $('n-url').value = localStorage.getItem(NEXUS_KEY) || ''; } catch (e) {}
+  $('n-save').onclick = function () {
+    var v = httpsUrl($('n-url').value);
+    if (!v) return say('n-msg', 'Enter your Nexus address, starting with https://');
+    try { localStorage.setItem(NEXUS_KEY, new URL(v).origin); } catch (e) { return say('n-msg', 'Figure OS could not save the address.'); }
+    $('n-url').value = new URL(v).origin;
+    say('n-msg', 'Saved. Cloud apps now open through ' + new URL(v).host + '.', true);
+  };
+})();
+</script>
+</body>
+</html>

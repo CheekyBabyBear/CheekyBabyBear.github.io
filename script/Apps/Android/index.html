@@ -1,33 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Android Emulator</title>
-    <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            width: 100%;
-            overflow: hidden;
-            background-color: #000;
-        }
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android Emulator</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; width: 100%; overflow: hidden; background: #000; color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  #bar { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #0d120d; border-bottom: 1px solid #1d2a1d; font-size: 12px; }
+  #bar .t { font-weight: 700; color: #3ddc84; margin-right: 4px; }
+  select, button { background: #151d15; color: #ddd; border: 1px solid #2a3b2a; border-radius: 6px; padding: 5px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+  button:hover, select:hover { background: #1e2a1e; color: #fff; }
+  .grow { flex: 1; }
+  .note { color: #7c8f7c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  iframe { width: 100%; height: calc(100% - 36px); border: 0; display: block; background: #000; }
+</style>
 </head>
 <body>
-
-    <iframe 
-        src="https://nowgg.fun/apps/uncube/7074/now.html"
-        frameborder="0" 
-        allowfullscreen
-        allow="autoplay; fullscreen; gamepad; microphone; camera">
-    </iframe>
-
+<div id="bar">
+  <span class="t">Android</span>
+  <select id="pick" title="Choose an emulator"></select>
+  <span class="note grow" id="note"></span>
+  <button id="reload">Reload</button>
+  <button id="newtab">Open in new tab</button>
+</div>
+<iframe id="frame" allowfullscreen allow="autoplay; fullscreen; gamepad; microphone; camera; clipboard-read; clipboard-write"></iframe>
+<script>
+// Free Android emulators that run in the browser. The choice is remembered on this device.
+(function () {
+  var KEY = 'figure_android_choice';
+  var OPTIONS = [
+    { id: 'myandroid', name: 'MyAndroid (free)', url: 'https://www.myandroid.org/android-emulator-online/', note: 'Press Enter on the page to start Android.' },
+    { id: 'nowgg', name: 'now.gg', url: 'https://now.gg/', note: 'Pick an Android app or game to play it in the cloud.' },
+    { id: 'classic', name: 'Old emulator', url: 'classic.html', note: 'The emulator Figure OS used before.' }
+  ];
+  var pick = document.getElementById('pick'), frame = document.getElementById('frame');
+  OPTIONS.forEach(function (o) { var el = document.createElement('option'); el.value = o.id; el.textContent = o.name; pick.appendChild(el); });
+  function find(id) { for (var i = 0; i < OPTIONS.length; i++) if (OPTIONS[i].id === id) return OPTIONS[i]; return OPTIONS[0]; }
+  function show(id) {
+    var o = find(id);
+    pick.value = o.id;
+    document.getElementById('note').textContent = o.note;
+    frame.src = o.url;
+    try { localStorage.setItem(KEY, o.id); } catch (e) {}
+  }
+  pick.onchange = function () { show(pick.value); };
+  document.getElementById('reload').onclick = function () { show(pick.value); };
+  document.getElementById('newtab').onclick = function () { window.open(new URL(find(pick.value).url, location.href).href, '_blank', 'noopener'); };
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  show(saved || 'myandroid');
+})();
+</script>
 </body>
 </html>
