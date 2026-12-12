@@ -71,6 +71,23 @@ function Hubertproxywrapurlnn(url) {
     return url;
 }
 
+// Per-app proxy. Some apps (sites that refuse to be shown in a frame) load better
+// through the proxy; games that need shared memory load direct. Off by default, so
+// every app keeps loading exactly the way it did before unless its switch is turned on.
+var FIGURE_PROXY = 'https://figure-proxy.figure-os.workers.dev/';
+var APP_PROXY = {};
+try { APP_PROXY = JSON.parse(localStorage.getItem('figure_app_proxy_v1')) || {}; } catch (e) { APP_PROXY = {}; }
+
+function computeAppFrameSrc(id, dat) {
+    var rawPath = (dat && dat.path) || '';
+    if (!rawPath || rawPath.startsWith('data:')) return rawPath;
+    var directPath = (dat.internal || dat.isLocal || id === 'figure-cloud' || rawPath.startsWith('script/')) ? rawPath : Hubertproxywrapurlnn(rawPath);
+    if (APP_PROXY[id] === true) {
+        try { return FIGURE_PROXY + '?url=' + encodeURIComponent(new URL(rawPath, location.href).href); } catch (e) { return directPath; }
+    }
+    return directPath;
+}
+
 function hexToRgba(hex, alpha) {
     if (!hex) return `rgba(10, 12, 16, ${alpha !== undefined ? alpha : 0.6})`;
     let clean = hex.replace('#', '');
@@ -3147,7 +3164,7 @@ function openWindow(id) {
         if (rawPath.startsWith('data:text/html')) {
             iframeHtml = '<iframe id="frame-' + id + '" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; camera; microphone; xr-spatial-tracking; clipboard-read; clipboard-write; cross-origin-isolated"></iframe>';
         } else {
-            let proxiedPath = (dat.internal || dat.isLocal || id === 'figure-cloud' || rawPath.startsWith('script/')) ? rawPath : Hubertproxywrapurlnn(rawPath);
+            let proxiedPath = computeAppFrameSrc(id, dat);
             iframeHtml = '<iframe id="frame-' + id + '" src="' + proxiedPath + '" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; camera; microphone; xr-spatial-tracking; clipboard-read; clipboard-write; cross-origin-isolated"></iframe>';
         }
         
@@ -3157,6 +3174,15 @@ function openWindow(id) {
                 <button class="win-nav-btn" onclick="Hubertnavwindowforwardnn('${id}', event)" title="Forward"><i class="fas fa-chevron-right"></i></button>
             </div>
         `;
+
+        let appProxyOn = APP_PROXY[id] === true;
+        let proxyToggleHtml = rawPath.startsWith('data:') ? '' : `
+                            <div class="win-opt-item" onclick="event.stopPropagation(); HubertToggleAppProxy('${id}')">
+                                <span>Use proxy</span>
+                                <div class="apple-switch" id="app-proxy-switch-${id}" style="position:relative;width:34px;height:18px;background:${appProxyOn ? '#44aa52' : '#555'};border-radius:18px;cursor:pointer;transition:background 0.2s;">
+                                    <div class="apple-switch-thumb" style="position:absolute;top:2px;left:${appProxyOn ? '18px' : '2px'};width:14px;height:14px;background:#ffffff;border-radius:50%;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.4);"></div>
+                                </div>
+                            </div>`;
 
         win.innerHTML = `
             <div class="branch-dock" id="branch-dock-${id}">
@@ -3195,6 +3221,7 @@ function openWindow(id) {
                                     <div class="apple-switch-thumb" style="position:absolute;top:2px;left:18px;width:14px;height:14px;background:#ffffff;border-radius:50%;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.4);"></div>
                                 </div>
                             </div>
+                            ${proxyToggleHtml}
                             <div class="win-opt-item" onclick="Hubertreloadappwin('${id}')"><i class="fas fa-sync-alt"></i> Reload App</div>
                             <div class="win-opt-item" onclick="Hubertopenappcachemodal('${id}')"><i class="fas fa-eraser"></i> Clear Cache</div>
                             <div class="win-opt-item win-opt-danger" onclick="closeWindow('${id}')"><i class="fas fa-times"></i> Close App</div>
@@ -3306,6 +3333,24 @@ window.Hubertreloadappwin = function(id) {
         } catch(e) {
             f.src = f.src;
         }
+    }
+};
+
+window.HubertToggleAppProxy = function(id) {
+    APP_PROXY[id] = !(APP_PROXY[id] === true);
+    try { localStorage.setItem('figure_app_proxy_v1', JSON.stringify(APP_PROXY)); } catch(e) {}
+    let on = APP_PROXY[id] === true;
+    let sw = document.getElementById('app-proxy-switch-' + id);
+    if (sw) {
+        sw.style.background = on ? '#44aa52' : '#555';
+        let thumb = sw.querySelector('.apple-switch-thumb');
+        if (thumb) thumb.style.left = on ? '18px' : '2px';
+    }
+    let dat = APPS[id] || HIDDEN_INTERNAL_APPS[id];
+    let f = document.getElementById('frame-' + id);
+    if (f && dat) {
+        let src = computeAppFrameSrc(id, dat);
+        if (src) f.src = src;
     }
 };
 
