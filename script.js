@@ -102,7 +102,7 @@ var APPS = {
     'airDrop': {title: 'Airdrop', path: 'script/Apps/Airdrop/index.html', icon: 'https://upload.wikimedia.org/wikipedia/commons/5/53/Airdrop_logo_2025.png', pinned: true, FULlscreen: false, Detelable: false, isLocal: true, isOverFPS: false, isWeb: false},
     'appstore': {title: 'App Store', path: 'script/Apps/AppStore/index.html', icon: 'https://upload.wikimedia.org/wikipedia/commons/6/67/App_Store_%28iOS%29.svg', pinned: true, FULlscreen: true, Detelable: false, isLocal: true, isOverFPS: false, isWeb: false},
     'widgets': {title: 'Widgets', path: 'script/Apps/Wigets/index.html', icon: 'https://play-lh.googleusercontent.com/DjEnBl-JJadSqeTqgZP4B9cFHtPt3KXGKzDeiQpU4kALp0dL-to-05jcIXhpFKURMJ_K0cCQllWXGjx-j8ssTA', pinned: true, FULlscreen: true, Detelable: false, isLocal: true, isOverFPS: true, isWeb: false},
-    'geforce-now': {title: 'GeForce NOW', path: 'script/Apps/Shortcuts/open.html?url=https%3A%2F%2Fplay.geforcenow.com%2F&name=GeForce%20NOW&mode=tab', icon: 'https://www.google.com/s2/favicons?domain=play.geforcenow.com&sz=256', pinned: false, FULlscreen: true, Detelable: false, isLocal: true, isOverFPS: false, isWeb: true},
+    'geforce-now': {title: 'GeForce NOW', path: 'script/Apps/Shortcuts/open.html?url=https%3A%2F%2Fplay.geforcenow.com%2F&name=GeForce%20NOW', icon: 'https://www.google.com/s2/favicons?domain=play.geforcenow.com&sz=256', pinned: false, FULlscreen: true, Detelable: false, isLocal: true, isOverFPS: false, isWeb: true},
     'terraria': {title: 'Terraria', path: 'https://playterraria.lol/', icon: 'https://terraria.wiki.gg/images/App_icon_Terraria%2B.png?1b1f80', pinned: false, FULlscreen: true, Detelable: false, isLocal: true, isOverFPS: true, isWeb: false}, 
 };
 
