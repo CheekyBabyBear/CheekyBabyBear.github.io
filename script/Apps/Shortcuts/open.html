@@ -18,6 +18,7 @@
   #hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(20,20,20,.95); border: 1px solid #333; border-radius: 10px; padding: 10px 14px; font-size: 12px; color: #ccc; display: none; gap: 10px; align-items: center; max-width: 92%; }
   #card { height: calc(100% - 34px); display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; }
   #card .box { background: #0f0f0f; border: 1px solid #222; border-radius: 10px; padding: 32px 28px; max-width: 420px; }
+  #card .cardBtns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   #card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
   #card p { margin: 0 0 20px; color: #999; font-size: 13px; line-height: 1.5; }
   #err { padding: 40px; text-align: center; color: #bbb; display: none; }
@@ -30,7 +31,7 @@
   <button id="newtab" title="Open in a new browser tab">Open in new tab</button>
 </div>
 <iframe id="frame" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; microphone; camera" allowfullscreen></iframe>
-<div id="card"><div class="box"><h2 id="cardTitle"></h2><p id="cardText"></p><button class="primary" id="cardBtn">Open</button></div></div>
+<div id="card"><div class="box"><h2 id="cardTitle"></h2><p id="cardText"></p><div class="cardBtns"><button class="primary" id="cardBtn">Open</button><button id="cardInApp">Continue in app</button></div></div></div>
 <div id="hint"><span>Page blank? Some sites don't allow being shown inside Figure OS.</span><button id="hintBtn">Open in new tab</button><button id="hintClose">✕</button></div>
 <div id="err"></div>
 <script>
@@ -60,20 +61,27 @@
   document.getElementById('newtab').onclick = openTab;
   document.getElementById('hintBtn').onclick = openTab;
   document.getElementById('hintClose').onclick = function () { document.getElementById('hint').style.display = 'none'; };
-  document.getElementById('reload').onclick = function () { if (mode === 'frame') frame.src = url; };
+  function showInFrame() {
+    document.getElementById('card').style.display = 'none';
+    frame.style.display = 'block';
+    document.getElementById('reload').style.display = '';
+    frame.src = url;
+    setTimeout(function () { document.getElementById('hint').style.display = 'flex'; }, 7000);
+    setTimeout(function () { document.getElementById('hint').style.display = 'none'; }, 20000);
+  }
+  document.getElementById('reload').onclick = function () { if (frame.style.display !== 'none') frame.src = url; };
   if (mode === 'tab') {
     frame.style.display = 'none';
     document.getElementById('reload').style.display = 'none';
     document.getElementById('card').style.display = 'flex';
     document.getElementById('cardTitle').textContent = name || host;
-    document.getElementById('cardText').textContent = (name || host) + ' runs best in its own browser tab, so it opens there.';
-    document.getElementById('cardBtn').textContent = 'Open ' + (name || host);
+    document.getElementById('cardText').textContent = (name || host) + ' runs best in its own browser tab. Open it there, or continue inside Figure OS.';
+    document.getElementById('cardBtn').textContent = 'Open in new tab';
     document.getElementById('cardBtn').onclick = openTab;
+    document.getElementById('cardInApp').onclick = showInFrame;
     return;
   }
-  frame.src = url;
-  setTimeout(function () { document.getElementById('hint').style.display = 'flex'; }, 7000);
-  setTimeout(function () { document.getElementById('hint').style.display = 'none'; }, 20000);
+  showInFrame();
 })();
 </script>
 </body>
