@@ -78,7 +78,7 @@
 
   <div class="panel" id="p-gfn">
     <h2>GeForce NOW game</h2>
-    <p class="note">Adds one GeForce NOW game as its own app. In GeForce NOW, open the game and copy the page's address. It opens inside Figure OS through Figure Web's proxy, with a button to open it in its own tab.</p>
+    <p class="note">Adds one GeForce NOW game as its own app. In GeForce NOW, open the game and copy the page's address. It opens in its own tab, since GeForce NOW doesn't run inside other pages.</p>
     <label>NAME</label><input type="text" id="g-name" maxlength="40" placeholder="Fortnite">
     <label>GEFORCE NOW LINK</label><input type="url" id="g-url" placeholder="https://play.geforcenow.com/...">
     <label>ICON ADDRESS (OPTIONAL)</label><input type="url" id="g-icon" placeholder="Leave empty to use the GeForce NOW icon">
@@ -195,7 +195,7 @@
     if (!name) return say('g-msg', 'Give the game a name.');
     if (!url || !/(^|\.)geforcenow\.com$|(^|\.)nvidia\.com$/.test(new URL(url).hostname)) return say('g-msg', 'Paste a GeForce NOW link, starting with https://play.geforcenow.com');
     var icon = httpsUrl($('g-icon').value) || 'https://www.google.com/s2/favicons?domain=play.geforcenow.com&sz=256';
-    var path = 'script/Apps/Shortcuts/open.html?url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(name);
+    var path = 'script/Apps/Shortcuts/open.html?url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(name) + '&mode=tab';
     install(newId(name), name, path, icon);
     say('g-msg', name + ' was added to Figure OS.', true);
   };
