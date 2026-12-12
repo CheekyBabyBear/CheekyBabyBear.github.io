@@ -29,7 +29,7 @@
   <button id="reload" title="Reload">Reload</button>
   <button id="newtab" title="Open in a new browser tab">Open in new tab</button>
 </div>
-<iframe id="frame" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; microphone; camera" allowfullscreen></iframe>
+<iframe id="frame" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; microphone; camera; keyboard-map" allowfullscreen></iframe>
 <div id="card"><div class="box"><h2 id="cardTitle"></h2><p id="cardText"></p><button class="primary" id="cardBtn">Open</button></div></div>
 <div id="hint"><span>Page blank? Some sites don't allow being shown inside Figure OS.</span><button id="hintBtn">Open in new tab</button><button id="hintClose">✕</button></div>
 <div id="err"></div>
@@ -41,6 +41,15 @@
   var raw = q.get('url') || '';
   var name = (q.get('name') || '').slice(0, 60);
   var mode = q.get('mode') === 'tab' ? 'tab' : 'frame';
+  // Sites that refuse to be shown inside another page, but work through Figure Web's proxy.
+  var PROXIED = ['geforcenow.com'];
+  var DEFAULT_PROXY = 'https://figure-proxy.figure-os.workers.dev/';
+  function proxyBase() {
+    var p = DEFAULT_PROXY;
+    try { var s = JSON.parse(localStorage.getItem('figure_web_settings_v1')); if (s && s.proxy) p = String(s.proxy).trim(); } catch (e) {}
+    if (!/^https?:\/\//i.test(p)) p = 'https://' + p;
+    try { return new URL(p).origin + '/'; } catch (e) { return ''; }
+  }
   var url = null;
   try { var u = new URL(raw); if (u.protocol === 'https:' || u.protocol === 'http:') url = u.href; } catch (e) {}
   var frame = document.getElementById('frame');
@@ -53,6 +62,15 @@
     return;
   }
   var host = new URL(url).hostname;
+  var viaProxy = PROXIED.some(function (d) { return host === d || host.slice(-(d.length + 1)) === '.' + d; }) && !!proxyBase();
+  if (viaProxy) mode = 'frame';
+  var frameUrl = viaProxy ? proxyBase() + '?url=' + encodeURIComponent(url) : url;
+  // Links the page opens in a new tab come back from the proxy as a message.
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!viaProxy || !d || d.figureProxy !== 'open' || typeof d.url !== 'string' || !/^https:\/\//i.test(d.url)) return;
+    window.open(d.url, '_blank', 'noopener');
+  });
   document.title = name || host;
   document.getElementById('title').textContent = name || host;
   document.getElementById('host').textContent = name ? host : '';
@@ -60,7 +78,7 @@
   document.getElementById('newtab').onclick = openTab;
   document.getElementById('hintBtn').onclick = openTab;
   document.getElementById('hintClose').onclick = function () { document.getElementById('hint').style.display = 'none'; };
-  document.getElementById('reload').onclick = function () { if (mode === 'frame') frame.src = url; };
+  document.getElementById('reload').onclick = function () { if (mode === 'frame') frame.src = frameUrl; };
   if (mode === 'tab') {
     frame.style.display = 'none';
     document.getElementById('reload').style.display = 'none';
@@ -71,7 +89,8 @@
     document.getElementById('cardBtn').onclick = openTab;
     return;
   }
-  frame.src = url;
+  frame.src = frameUrl;
+  if (viaProxy) document.querySelector('#hint span').textContent = (name || host) + ' not working here? Open it in its own tab.';
   setTimeout(function () { document.getElementById('hint').style.display = 'flex'; }, 7000);
   setTimeout(function () { document.getElementById('hint').style.display = 'none'; }, 20000);
 })();
