@@ -803,6 +803,15 @@
             </div>
             <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('recroom_cloud');">View</button>
           </div>
+
+          <div class="app-card theme-cloud-game" onclick="openAppDetails('gta6_cloud')">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Gta_6_logo_-_no_palms.png" alt="Grand Theft Auto VI" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Grand Theft Auto VI</strong>
+              <span class="category-badge">Cloud game (Nexus)</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('gta6_cloud');">View</button>
+          </div>
         </div>
       </div>
 
@@ -1154,6 +1163,17 @@
         url: "script/Apps/Nexus/index.html?launch=game%3Arec-room&name=Rec%20Room%20(Astro)",
         desc: "Astro, a revival of 2018-era Rec Room, running on your gaming PC through Nexus Client. Set it up on that PC with: nexus-host-agent games add rec-room PATH",
         dev: "Astro",
+        ver: "Cloud"
+      },
+      gta6_cloud: {
+        id: "gta6_cloud",
+        title: "Grand Theft Auto VI",
+        category: "Cloud game (Nexus)",
+        icon: "https://commons.wikimedia.org/wiki/Special:FilePath/Gta_6_logo_-_no_palms.png",
+        banner: "https://commons.wikimedia.org/wiki/Special:FilePath/Gta_6_logo_-_no_palms.png",
+        url: "script/Apps/Nexus/index.html?launch=game%3Agta6&name=Grand%20Theft%20Auto%20VI",
+        desc: "Runs on your gaming PC through Nexus Client. You need to own it and have it installed on that PC. Set it up with: nexus-host-agent games add gta6 PATH",
+        dev: "Rockstar Games",
         ver: "Cloud"
       }
     };
