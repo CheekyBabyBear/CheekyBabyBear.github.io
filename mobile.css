@@ -259,9 +259,17 @@ body.fos-compact #dock-trigger {
 }
 
 /* Small floating bits that sat on top of the dock */
-body.fos-compact #fps-counter-wrapper {
+html body.fos-compact #fps-counter-wrapper,
+html body.fos-compact:has(#dock-container) #fps-counter-wrapper {
     left: 12px !important;
     bottom: calc(var(--fos-dock-space) + 4px) !important;
+}
+
+/* With an app open the dock is tucked away, so keep the counter low and let taps pass through */
+html body.fos-compact:has(#windows-layer > .window.active:not(.minimized)) #fps-counter-wrapper {
+    bottom: calc(var(--fos-safe-bottom) + 8px) !important;
+    opacity: 0.6;
+    pointer-events: none;
 }
 
 body.fos-compact #autosave-indicator {
@@ -416,4 +424,8 @@ body.fos-compact #android-install-modal > * {
 /* Lock screen: lift the clock so it clears the quick-launch icons */
 body.fos-compact #lock-screen .sddm-clock-wrap {
     bottom: 132px;
+}
+
+body.fos-compact #lock-screen .sddm-idle-meta {
+    bottom: 58px;
 }
