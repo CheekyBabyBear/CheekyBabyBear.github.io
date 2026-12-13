@@ -960,22 +960,8 @@ function applyCloak() {
 }
 setInterval(applyCloak, 2000);
 
-if(isMobile) {
-    let mW = document.getElementById('mobile-warning');
-    if(mW && mW.showModal) mW.showModal();
-    else if(mW) mW.style.display = 'flex';
-    
-    let lTap = 0;
-    document.addEventListener('touchstart', function(e) {
-        let t = new Date().getTime();
-        let tl = t - lTap;
-        if(tl < 500 && tl > 0) {
-            if(mW && mW.close) mW.close();
-            else if(mW) mW.style.display = 'none';
-        }
-        lTap = t;
-    });
-}
+// Figure OS now has a phone layout (mobile.css / mobile.js), so the old
+// "Desktop recommended" notice is no longer shown on phones.
 
 window.onbeforeunload = function(e) {
     if(sysConfig.redirectConfirm) {
