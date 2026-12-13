@@ -1,0 +1,419 @@
+/* Figure OS - phone and tablet support.
+   Everything here is scoped to classes that mobile.js puts on <body>:
+     body.fos-compact  small screens (phones, 768px wide or less)
+     body.fos-touch    touch-first devices with no mouse hover (phones, tablets)
+   A desktop browser with a mouse gets neither class, so nothing here changes it. */
+
+/* ---------- Touch devices (phones and tablets) ---------- */
+
+body.fos-touch {
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.fos-touch .dock-item,
+body.fos-touch .drawer-item,
+body.fos-touch .desktop-app,
+body.fos-touch .f-app,
+body.fos-touch .lock-quick-item,
+body.fos-touch .win-header,
+body.fos-touch .dock-item img,
+body.fos-touch .drawer-item img,
+body.fos-touch .desktop-app img {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+body.fos-touch #dock-container,
+body.fos-touch #app-drawer,
+body.fos-touch #desktop-area,
+body.fos-touch .win-header {
+    touch-action: manipulation;
+}
+
+/* iOS zooms the page when a text box under 16px gets focus */
+body.fos-touch input[type="text"],
+body.fos-touch input[type="search"],
+body.fos-touch input[type="url"],
+body.fos-touch input[type="email"],
+body.fos-touch input[type="password"],
+body.fos-touch input[type="number"],
+body.fos-touch input:not([type]),
+body.fos-touch textarea,
+body.fos-touch select {
+    font-size: 16px !important;
+}
+
+/* No hover on touch: keep the window title bar showing instead of hiding it behind a hover notch */
+body.fos-touch #windows-layer > .window .win-header {
+    position: relative !important;
+    transform: none !important;
+    flex-shrink: 0;
+}
+
+body.fos-touch #windows-layer > .window .win-hover-trigger,
+body.fos-touch #windows-layer > .window .left-hover-zone,
+body.fos-touch #windows-layer > .window .hover-hint-line {
+    display: none !important;
+}
+
+body.fos-touch #windows-layer > .window .win-body {
+    height: auto !important;
+    min-height: 0;
+    flex: 1 1 auto !important;
+}
+
+body.fos-touch .win-btn,
+body.fos-touch .win-options-btn,
+body.fos-touch .win-nav-btn {
+    min-width: 36px;
+    min-height: 36px;
+}
+
+body.fos-touch .win-opt-item {
+    padding: 11px 12px;
+    font-size: 13px;
+}
+
+body.fos-touch .win-resize-handle {
+    width: 28px !important;
+    height: 28px !important;
+}
+
+body.fos-touch .os-context-menu .ctx-item,
+body.fos-touch .os-context-menu li {
+    min-height: 40px;
+}
+
+/* ---------- Small screens (phones) ---------- */
+
+body.fos-compact {
+    --fos-safe-top: env(safe-area-inset-top, 0px);
+    --fos-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --fos-dock-space: calc(80px + var(--fos-safe-bottom));
+}
+
+/* Top bar */
+body.fos-compact .hud-left-controls {
+    left: 12px;
+    top: calc(12px + var(--fos-safe-top));
+}
+
+body.fos-compact .hud-right-controls {
+    right: 12px;
+    top: calc(12px + var(--fos-safe-top));
+}
+
+body.fos-compact .hud-icon-btn {
+    width: 36px;
+    height: 36px;
+}
+
+body.fos-compact .hud-battery-pill {
+    height: 32px;
+}
+
+body.fos-compact #hud-top:not(.pos-hidden) {
+    left: 50% !important;
+    right: auto !important;
+    top: calc(58px + var(--fos-safe-top)) !important;
+    transform: translateX(-50%) !important;
+    max-width: calc(100vw - 24px);
+}
+
+body.fos-compact .hud-day {
+    font-size: 1.5rem;
+    letter-spacing: 6px;
+    white-space: nowrap;
+}
+
+/* Media / console widgets sidebar: full width under the top bar */
+body.fos-compact #right-sidebar {
+    left: 12px;
+    right: 12px;
+    top: calc(104px + var(--fos-safe-top));
+    width: auto;
+    gap: 10px;
+}
+
+body.fos-compact #sidebar-edge-trigger {
+    display: none;
+}
+
+/* Desktop icons: a scrolling grid instead of fixed pixel spots,
+   so icons placed on a big monitor are not off screen. Saved spots are untouched. */
+body.fos-compact #desktop-area {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--fos-desk-top, calc(104px + var(--fos-safe-top)));
+    bottom: var(--fos-dock-space);
+    z-index: var(--z-desktop);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    grid-auto-rows: 92px;
+    align-content: start;
+    justify-items: center;
+    padding: 6px 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+}
+
+body.fos-compact #desktop-area::-webkit-scrollbar { display: none; }
+
+body.fos-compact #desktop-area:empty { pointer-events: none; }
+
+body.fos-compact .desktop-app {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 76px !important;
+    height: 90px !important;
+}
+
+body.fos-compact .desktop-app .d-label {
+    max-width: 74px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Dock: always a bar along the bottom that scrolls sideways */
+body.fos-compact #dock-wrapper:not(.taskbar-mode) {
+    left: 8px !important;
+    right: 8px !important;
+    top: auto !important;
+    bottom: calc(8px + var(--fos-safe-bottom)) !important;
+    max-height: none !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    transform: none !important;
+}
+
+body.fos-compact #dock-wrapper:not(.taskbar-mode).dock-hidden {
+    transform: translateY(160%) !important;
+}
+
+body.fos-compact #dock-wrapper.taskbar-mode {
+    padding-bottom: var(--fos-safe-bottom) !important;
+    height: auto !important;
+}
+
+body.fos-compact .dock-drag-notch-wrap {
+    display: none !important;
+}
+
+body.fos-compact #dock-container,
+body.fos-compact #dock-container.dock-left,
+body.fos-compact #dock-container.dock-right,
+body.fos-compact #dock-container.dock-top,
+body.fos-compact #dock-container.dock-bottom {
+    flex-direction: row !important;
+    height: 60px !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    width: auto !important;
+    padding: 0 10px !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+
+/* Centre the icons when they fit, but let the first ones scroll into view when they don't */
+body.fos-compact #dock-container > :first-child { margin-left: auto; }
+body.fos-compact #dock-container > :last-child { margin-right: auto; }
+body.fos-compact #dock-container.taskbar-mode > :first-child { margin-left: 0; }
+
+body.fos-compact .dock-item {
+    width: 46px;
+    height: 46px;
+}
+
+body.fos-compact .dock-item .app-icon-wrap {
+    width: 38px;
+    height: 38px;
+}
+
+body.fos-compact .dock-item:hover {
+    transform: none;
+}
+
+body.fos-compact #dock-widget-island {
+    display: none !important;
+}
+
+body.fos-compact #dock-trigger {
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 18px !important;
+}
+
+/* Small floating bits that sat on top of the dock */
+body.fos-compact #fps-counter-wrapper {
+    left: 12px !important;
+    bottom: calc(var(--fos-dock-space) + 4px) !important;
+}
+
+body.fos-compact #autosave-indicator {
+    right: 12px;
+    bottom: calc(var(--fos-dock-space) + 4px);
+}
+
+/* Windows: always fill the screen, with the title bar on top */
+body.fos-compact #windows-layer > .window,
+body.fos-compact #windows-layer > .window.small-mode,
+body.fos-compact #windows-layer > .window.snapped-left,
+body.fos-compact #windows-layer > .window.snapped-right {
+    inset: var(--fos-vv-top, 0px) 0 auto 0 !important;
+    left: 0 !important;
+    top: var(--fos-vv-top, 0px) !important;
+    width: 100% !important;
+    height: var(--fos-vv-h, 100dvh) !important;
+    border-radius: 0 !important;
+    border: none !important;
+}
+
+body.fos-compact #windows-layer > .window .win-header {
+    height: calc(46px + var(--fos-safe-top)) !important;
+    padding: var(--fos-safe-top) 6px 0 8px !important;
+    gap: 6px;
+}
+
+body.fos-compact .win-header-left {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 6px;
+}
+
+body.fos-compact .win-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.fos-compact .win-header-right {
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+body.fos-compact .win-controls {
+    gap: 2px;
+}
+
+/* Windows are always full screen here, so the restore-size button does nothing useful */
+body.fos-compact .win-controls .btn-restore {
+    display: none !important;
+}
+
+body.fos-compact .win-resize-handle {
+    display: none !important;
+}
+
+body.fos-compact .win-options-dropdown {
+    min-width: 200px;
+    max-width: calc(100vw - 16px);
+}
+
+/* App library */
+body.fos-compact #app-drawer {
+    padding: calc(20px + var(--fos-safe-top)) 10px calc(20px + var(--fos-safe-bottom));
+    align-items: flex-start;
+}
+
+body.fos-compact .drawer-page-slide,
+body.fos-compact #drawer-search-results {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 16px 8px;
+    padding: 10px 4px;
+}
+
+body.fos-compact .drawer-item img,
+body.fos-compact .drawer-item .app-icon-wrap {
+    width: 54px;
+    height: 54px;
+}
+
+body.fos-compact .drawer-item span {
+    max-width: 76px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.fos-compact .drawer-item:hover {
+    transform: none;
+}
+
+body.fos-compact #drawer-pages-wrapper {
+    touch-action: pan-y;
+}
+
+/* Control center and notifications: full width panels */
+body.fos-compact #control-center,
+body.fos-compact #notification-history-tray {
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    top: calc(58px + var(--fos-safe-top)) !important;
+    max-height: calc(100dvh - 58px - var(--fos-safe-top) - var(--fos-dock-space)) !important;
+}
+
+body.fos-compact #notification-history-tray {
+    height: calc(100dvh - 58px - var(--fos-safe-top) - var(--fos-dock-space)) !important;
+}
+
+body.fos-compact #control-center:not(.active) { transform: translateY(-12px); }
+body.fos-compact #notification-history-tray:not(.active) { transform: translateY(-12px); }
+body.fos-compact #control-center.active,
+body.fos-compact #notification-history-tray.active { transform: none; }
+
+/* Pop-up notifications */
+body.fos-compact #figure-notification-container {
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    top: calc(8px + var(--fos-safe-top)) !important;
+}
+
+body.fos-compact .figure-noti {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box;
+}
+
+/* Right-click menus (opened with a long press on touch) */
+body.fos-compact .os-context-menu {
+    max-width: calc(100vw - 16px);
+}
+
+/* Dialogs */
+body.fos-compact #wallpaper-menu {
+    width: calc(100vw - 16px) !important;
+    max-width: none !important;
+    height: calc(100dvh - 32px) !important;
+    max-height: none !important;
+    padding: 14px !important;
+}
+
+body.fos-compact #restore-session-dialog,
+body.fos-compact #app-cache-modal > *,
+body.fos-compact #android-install-modal > * {
+    max-width: calc(100vw - 24px);
+}
+
+/* Lock screen: lift the clock so it clears the quick-launch icons */
+body.fos-compact #lock-screen .sddm-clock-wrap {
+    bottom: 132px;
+}
