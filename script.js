@@ -78,11 +78,23 @@ var FIGURE_PROXY = 'https://figure-proxy.figure-os.workers.dev/';
 var APP_PROXY = {};
 try { APP_PROXY = JSON.parse(localStorage.getItem('figure_app_proxy_v1')) || {}; } catch (e) { APP_PROXY = {}; }
 
+// Whether an app loads through the proxy. The user's own switch wins; otherwise the
+// proxy is on by default for outside apps, and off for the OS's own built-in apps
+// (local pages served from Figure OS itself) so they keep working untouched.
+function isAppProxied(id, dat) {
+    if (APP_PROXY[id] === true) return true;
+    if (APP_PROXY[id] === false) return false;
+    var rawPath = (dat && dat.path) || '';
+    if (!rawPath || rawPath.startsWith('data:')) return false;
+    var isBuiltIn = (dat.internal || dat.isLocal || id === 'figure-cloud' || rawPath.startsWith('script/'));
+    return !isBuiltIn;
+}
+
 function computeAppFrameSrc(id, dat) {
     var rawPath = (dat && dat.path) || '';
     if (!rawPath || rawPath.startsWith('data:')) return rawPath;
     var directPath = (dat.internal || dat.isLocal || id === 'figure-cloud' || rawPath.startsWith('script/')) ? rawPath : Hubertproxywrapurlnn(rawPath);
-    if (APP_PROXY[id] === true) {
+    if (isAppProxied(id, dat)) {
         try { return FIGURE_PROXY + '?url=' + encodeURIComponent(new URL(rawPath, location.href).href); } catch (e) { return directPath; }
     }
     return directPath;
@@ -3186,7 +3198,7 @@ function openWindow(id) {
             </div>
         `;
 
-        let appProxyOn = APP_PROXY[id] === true;
+        let appProxyOn = isAppProxied(id, dat);
         let proxyToggleHtml = rawPath.startsWith('data:') ? '' : `
                             <div class="win-opt-item" onclick="event.stopPropagation(); HubertToggleAppProxy('${id}')">
                                 <span>Use proxy</span>
@@ -3348,7 +3360,8 @@ window.Hubertreloadappwin = function(id) {
 };
 
 window.HubertToggleAppProxy = function(id) {
-    APP_PROXY[id] = !(APP_PROXY[id] === true);
+    let dat0 = APPS[id] || HIDDEN_INTERNAL_APPS[id];
+    APP_PROXY[id] = !isAppProxied(id, dat0);
     try { localStorage.setItem('figure_app_proxy_v1', JSON.stringify(APP_PROXY)); } catch(e) {}
     let on = APP_PROXY[id] === true;
     let sw = document.getElementById('app-proxy-switch-' + id);
