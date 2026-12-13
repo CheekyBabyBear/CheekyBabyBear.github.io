@@ -41,7 +41,7 @@
     <p>Cloud apps in Figure OS run on your gaming PC through your Nexus Client site, so nothing runs on this device. Paste your Nexus address once and every cloud app uses it.</p>
     <div class="what" id="setupWhat" style="display:none"></div>
     <label for="addr">YOUR NEXUS ADDRESS</label>
-    <input id="addr" placeholder="https://nexus-client.your-tailnet.ts.net" autocomplete="off" spellcheck="false">
+    <input id="addr" placeholder="https://nexus-client.tail9db07e.ts.net" autocomplete="off" spellcheck="false">
     <div class="err" id="err"></div>
     <div class="row"><button class="primary" id="save">Save and open</button><button id="cancel" style="display:none">Cancel</button><a class="btn" id="alt2" style="display:none"></a></div>
   </div>
@@ -53,6 +53,7 @@
 // The Nexus address is saved on this device (figure_nexus_url); Custom Shortcuts can change it too.
 (function () {
   var KEY = 'figure_nexus_url';
+  var DEFAULT_NEXUS = 'https://nexus-client.tail9db07e.ts.net';
   var q = new URLSearchParams(location.search);
   var launch = (q.get('launch') || '').toLowerCase();
   if (!/^(steam:[0-9]{1,20}|game:[a-z0-9][a-z0-9-]{0,31}|desktop)$/.test(launch)) launch = '';
@@ -63,7 +64,7 @@
   if (!/^\.\.?\/[A-Za-z0-9_\-\/]+\.html$/.test(alt)) alt = '';
 
   function saved() {
-    try { var v = localStorage.getItem(KEY) || ''; return normalize(v); } catch (e) { return null; }
+    try { var v = localStorage.getItem(KEY) || ''; return normalize(v) || normalize(DEFAULT_NEXUS); } catch (e) { return normalize(DEFAULT_NEXUS); }
   }
   function normalize(v) {
     try {
