@@ -88,8 +88,8 @@
 
   <div class="panel" id="p-nexus">
     <h2>Your Nexus address</h2>
-    <p class="note">Every cloud app uses this address. It's the address you open Nexus Client at, like <code>https://nexus-client.your-tailnet.ts.net</code>.</p>
-    <label>NEXUS ADDRESS</label><input type="url" id="n-url" placeholder="https://nexus-client.your-tailnet.ts.net">
+    <p class="note">Every cloud app uses this address. It defaults to <code>https://nexus-client.tail9db07e.ts.net</code>, and you can change it here.</p>
+    <label>NEXUS ADDRESS</label><input type="url" id="n-url" placeholder="https://nexus-client.tail9db07e.ts.net">
     <button class="primary" id="n-save">Save</button>
     <div class="msg" id="n-msg"></div>
   </div>
@@ -176,8 +176,7 @@
     var path = 'script/Apps/Nexus/index.html?launch=' + encodeURIComponent(launch) + '&name=' + encodeURIComponent(name);
     function finish(pic) {
       install(newId(name), name, path, pic);
-      var hasNexus = false; try { hasNexus = !!localStorage.getItem(NEXUS_KEY); } catch (e) {}
-      say('c-msg', name + ' was added to Figure OS.' + (hasNexus ? '' : ' The first time you open it, it asks for your Nexus address.'), true);
+      say('c-msg', name + ' was added to Figure OS.', true);
     }
     if (icon || !steamPic) return finish(icon || letterIcon(name));
     // Newer Steam games keep their picture somewhere else, so check it loads before using it.
@@ -201,7 +200,7 @@
   };
 
   // Nexus address
-  try { $('n-url').value = localStorage.getItem(NEXUS_KEY) || ''; } catch (e) {}
+  try { $('n-url').value = localStorage.getItem(NEXUS_KEY) || 'https://nexus-client.tail9db07e.ts.net'; } catch (e) {}
   $('n-save').onclick = function () {
     var v = httpsUrl($('n-url').value);
     if (!v) return say('n-msg', 'Enter your Nexus address, starting with https://');
