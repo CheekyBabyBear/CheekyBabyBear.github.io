@@ -691,6 +691,15 @@
             <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('custom_shortcuts');">View</button>
           </div>
 
+          <div class="app-card theme-cloud-game" onclick="openAppDetails('start_nexus')">
+            <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2256%22%20fill%3D%22%23a78bfa%22/%3E%3Cpath%20d%3D%22M128%2064v60%22%20stroke%3D%22%23120f22%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M88%2092a56%2056%200%201%200%2080%200%22%20fill%3D%22none%22%20stroke%3D%22%23120f22%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E" alt="Start Nexus" class="app-icon-img">
+            <div class="app-meta">
+              <strong>Start Nexus</strong>
+              <span class="category-badge">Utilities</span>
+            </div>
+            <button class="view-btn" onclick="event.stopPropagation(); openAppDetails('start_nexus');">View</button>
+          </div>
+
           <div class="app-card theme-chess" onclick="openAppDetails('chess_com')">
             <img src="https://www.google.com/s2/favicons?domain=chess.com&sz=256" alt="Chess.com" class="app-icon-img">
             <div class="app-meta">
@@ -1095,6 +1104,17 @@
         banner: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2256%22%20fill%3D%22%236d5dfc%22/%3E%3Cpath%20d%3D%22M84%2092h88M84%20128h88M84%20164h52%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2218%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%22164%22%20r%3D%2222%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E",
         url: "script/Apps/Shortcuts/index.html",
         desc: "Make your own apps: web shortcuts that open a website, cloud apps that run a Steam game or your whole PC through Nexus Client, and GeForce NOW game shortcuts.",
+        dev: "Figure OS",
+        ver: "1.0.0"
+      },
+      start_nexus: {
+        id: "start_nexus",
+        title: "Start Nexus",
+        category: "Utilities",
+        icon: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2256%22%20fill%3D%22%23a78bfa%22/%3E%3Cpath%20d%3D%22M128%2064v60%22%20stroke%3D%22%23120f22%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M88%2092a56%2056%200%201%200%2080%200%22%20fill%3D%22none%22%20stroke%3D%22%23120f22%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E",
+        banner: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2256%22%20fill%3D%22%23a78bfa%22/%3E%3Cpath%20d%3D%22M128%2064v60%22%20stroke%3D%22%23120f22%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M88%2092a56%2056%200%201%200%2080%200%22%20fill%3D%22none%22%20stroke%3D%22%23120f22%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E",
+        url: "script/Apps/Nexus/index.html?power=1",
+        desc: "Starts Nexus Client on your gaming PC when you forgot to start it. Set it up once on the PC with remote-start.ps1 from Nexus Client, then paste the start key here the first time.",
         dev: "Figure OS",
         ver: "1.0.0"
       },
