@@ -25,12 +25,20 @@
   .box .err { color: #ff8f8f; font-size: 12px; min-height: 16px; margin-bottom: 10px; }
   .box .row { display: flex; gap: 8px; flex-wrap: wrap; }
   .what { background: #17152a; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 16px; }
+  #power { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(7,7,12,.88); z-index: 5; }
+  #power .state { display: flex; align-items: center; gap: 10px; background: #17152a; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 16px; }
+  #power .dot { width: 10px; height: 10px; border-radius: 50%; background: #6b6880; flex: none; }
+  #power .dot.up { background: #4ade80; } #power .dot.down { background: #f87171; } #power .dot.busy { background: #fbbf24; animation: pulse 1s infinite alternate; }
+  @keyframes pulse { from { opacity: .35; } to { opacity: 1; } }
+  #power .small { font-size: 12px; color: #8c88a8; margin: 10px 0 0; }
+  #power .small a { color: #a78bfa; cursor: pointer; }
 </style>
 </head>
 <body>
 <div id="bar">
   <span class="name"><b>NEXUS</b><span id="what"></span></span>
   <a class="btn" id="alt" style="display:none"></a>
+  <button id="startpc" title="Start Nexus Client on your gaming PC">Start PC</button>
   <button id="change">Change address</button>
   <button id="newtab">Open in new tab</button>
 </div>
@@ -44,6 +52,21 @@
     <input id="addr" placeholder="https://nexus-client.tail9db07e.ts.net" autocomplete="off" spellcheck="false">
     <div class="err" id="err"></div>
     <div class="row"><button class="primary" id="save">Save and open</button><button id="cancel" style="display:none">Cancel</button><a class="btn" id="alt2" style="display:none"></a></div>
+  </div>
+</div>
+<div id="power">
+  <div class="box">
+    <h1>Start <span>Nexus Client</span></h1>
+    <p id="pMsg">Starts Nexus Client on your gaming PC, for days you forget. The PC has to be on and signed in.</p>
+    <div class="state"><span class="dot" id="pDot"></span><span id="pState">Checking your PC...</span></div>
+    <div id="pKeyRow" style="display:none">
+      <label for="pKey">START KEY (FROM remote-start.ps1 ON YOUR PC)</label>
+      <input id="pKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your start key">
+    </div>
+    <div class="err" id="pErr"></div>
+    <div class="row"><button class="primary" id="pStart">Start Nexus</button><button id="pClose">Close</button></div>
+    <p class="small" id="pHelp" style="display:none">Not set up yet. On your gaming PC, in your Nexus folder, run once:<br><code>powershell -ExecutionPolicy Bypass -File remote-start.ps1</code><br>It shows the start key to paste here.</p>
+    <p class="small" id="pForget" style="display:none"><a id="pForgetLink">Forget the saved key</a></p>
   </div>
 </div>
 <script>
@@ -113,15 +136,119 @@
     if (!v) { document.getElementById('err').textContent = 'Enter your Nexus address, starting with https://'; return; }
     try { localStorage.setItem(KEY, v); } catch (e) {}
     document.getElementById('err').textContent = '';
+    hidePower();
     open(v);
+    checkOnOpen();
   };
   document.getElementById('addr').onkeydown = function (e) { if (e.key === 'Enter') document.getElementById('save').click(); };
   document.getElementById('cancel').onclick = function () { var b = saved(); if (b) open(b); };
   document.getElementById('change').onclick = function () { showSetup(true); };
   document.getElementById('newtab').onclick = function () { var b = saved(); if (b) window.open(target(b), '_blank', 'noopener'); };
 
+  // ---- Start PC ------------------------------------------------------------------------------------
+  // Talks to nexus-starter.ps1 on the gaming PC (set up once with remote-start.ps1 from Nexus Client),
+  // published at <Nexus address>/nexus-start. It answers even while Nexus itself is off.
+  var KEY_START = 'figure_nexus_start_key';
+  var power = document.getElementById('power');
+  var pollTimer = null, pollUntil = 0, autoShown = false, lastState = null, wasDown = false;
+  function startKey() { try { return localStorage.getItem(KEY_START) || ''; } catch (e) { return ''; } }
+  function starterUrl(action) { var b = saved(); return b ? b + '/nexus-start/' + action : null; }
+  function timed(url, opts, ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+    opts = opts || {}; opts.cache = 'no-store'; if (ctl) opts.signal = ctl.signal;
+    return fetch(url, opts).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+  // Resolves to the starter's status, or null when the starter isn't set up or can't be reached.
+  function getStatus() {
+    var u = starterUrl('status');
+    if (!u) return Promise.resolve(null);
+    return timed(u, {}, 6000).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return j && j.nexusStarter ? j : null; }, function () { return null; });
+  }
+  function setState(cls, text) {
+    var d = document.getElementById('pDot'); d.className = 'dot' + (cls ? ' ' + cls : '');
+    document.getElementById('pState').textContent = text;
+  }
+  function render(st) {
+    lastState = st;
+    if (st && (st.starting || st.server !== 'up')) wasDown = true;
+    var keyRow = document.getElementById('pKeyRow'), btn = document.getElementById('pStart');
+    document.getElementById('pHelp').style.display = st ? 'none' : 'block';
+    document.getElementById('pForget').style.display = startKey() ? 'block' : 'none';
+    keyRow.style.display = st && !startKey() ? 'block' : 'none';
+    if (!st) { setState('', "Can't reach the start helper on your PC."); btn.style.display = 'inline-block'; btn.textContent = 'Try again'; return; }
+    if (st.starting) { setState('busy', 'Starting Nexus Client on your PC...'); btn.style.display = 'none'; return; }
+    if (st.server === 'up') { setState('up', 'Nexus Client is running.'); btn.style.display = 'none'; return; }
+    setState('down', st.lastResult === 'failed' ? 'Nexus Client is off. The last start had a problem; see start.log on the PC.' : 'Nexus Client is off on your PC.');
+    btn.style.display = 'inline-block'; btn.textContent = 'Start Nexus';
+  }
+  function stopPoll() { if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; } }
+  function poll() {
+    stopPoll();
+    getStatus().then(function (st) {
+      if (power.style.display === 'none') return;
+      render(st);
+      if (st && st.starting && pollUntil < Date.now()) pollUntil = Date.now() + 5 * 60000;
+      if (st && st.server === 'up' && !st.starting && wasDown) {
+        // Nexus just came up: reload the frame so the app (and any game launch) opens.
+        setTimeout(function () { hidePower(); var b = saved(); if (b) open(b); }, 1200);
+        return;
+      }
+      if (Date.now() < pollUntil) pollTimer = setTimeout(poll, 3000);
+      else if (st && !st.starting && st.server !== 'up') setState('down', 'Nexus Client is still off. Try again, or check start.log on the PC.');
+    });
+  }
+  function showPower(st) {
+    power.style.display = 'flex';
+    wasDown = false;
+    document.getElementById('pErr').textContent = '';
+    document.getElementById('pKey').value = '';
+    if (st !== undefined) { render(st); if (st && st.starting) { pollUntil = Date.now() + 5 * 60000; poll(); } return; }
+    setState('', 'Checking your PC...');
+    document.getElementById('pStart').style.display = 'none';
+    pollUntil = 0; poll();
+  }
+  function hidePower() { stopPoll(); power.style.display = 'none'; }
+  function doStart() {
+    var err = document.getElementById('pErr'); err.textContent = '';
+    if (!lastState) { showPower(); return; }
+    var k = startKey() || document.getElementById('pKey').value.trim();
+    if (!k) { document.getElementById('pKeyRow').style.display = 'block'; err.textContent = 'Paste the start key from remote-start.ps1 on your PC.'; document.getElementById('pKey').focus(); return; }
+    var btn = document.getElementById('pStart'); btn.disabled = true;
+    timed(starterUrl('start'), { method: 'POST', headers: { 'X-Nexus-Key': k } }, 15000).then(function (r) {
+      btn.disabled = false;
+      if (r.status === 401) { try { localStorage.removeItem(KEY_START); } catch (e) {} render(lastState); err.textContent = 'That start key is wrong. Run remote-start.ps1 -ShowKey on your PC to see it.'; return; }
+      if (r.status === 429) { err.textContent = 'Too many wrong keys. Wait a minute and try again.'; return; }
+      if (!r.ok) { err.textContent = 'Your PC could not start Nexus (error ' + r.status + ').'; return; }
+      try { localStorage.setItem(KEY_START, k); } catch (e) {}
+      return r.json().then(function (st) { render(st); pollUntil = Date.now() + 5 * 60000; pollTimer = setTimeout(poll, 3000); });
+    }, function () { btn.disabled = false; err.textContent = "Couldn't reach your PC. Is it on and signed in?"; });
+  }
+  document.getElementById('startpc').onclick = function () { showPower(); };
+  document.getElementById('pStart').onclick = doStart;
+  document.getElementById('pKey').onkeydown = function (e) { if (e.key === 'Enter') doStart(); };
+  document.getElementById('pClose').onclick = hidePower;
+  document.getElementById('pForgetLink').onclick = function () { try { localStorage.removeItem(KEY_START); } catch (e) {} render(lastState); };
+  // When Nexus is off, offer to start it (once per opening).
+  function checkOnOpen() {
+    getStatus().then(function (st) {
+      if (!st || autoShown || power.style.display === 'flex') return;
+      if (st.server !== 'up' || st.starting) {
+        autoShown = true;
+        showPower(st);
+        if (!st.starting) document.getElementById('pMsg').textContent = 'Nexus Client is off on your gaming PC. Start it from here?';
+      }
+    });
+  }
+
   var base = saved();
-  if (base) open(base); else showSetup(false);
+  if (q.get('power') === '1') {
+    // The "Start Nexus" app: only the start panel; Close opens Nexus.
+    if (base) { showPower(); document.getElementById('pClose').textContent = 'Open Nexus'; document.getElementById('pClose').onclick = function () { hidePower(); open(saved()); }; }
+    else showSetup(false);
+  } else if (base) { open(base); checkOnOpen(); }
+  else showSetup(false);
 })();
 </script>
 </body>
